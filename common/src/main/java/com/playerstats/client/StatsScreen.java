@@ -493,6 +493,11 @@ public class StatsScreen extends Screen {
                         int displayLvl = Math.max(Math.max(1, currentVal), cachedLvl);
                         int radius = 16 + ((displayLvl - 1) * 8); // 16, 24, 32 blocos
                         tooltip.add(Component.translatable("gui.playerstats.ability.scout_vision_desc", radius, displayLvl, maxLvl));
+                    } else if (descId.contains("item_retention")) {
+                        int displayLvl = Math.max(Math.max(1, currentVal), cachedLvl);
+                        int extraMinutes = displayLvl * 5; // 5, 10, 15 minutos
+                        int totalMinutes = 5 + extraMinutes; // 10, 15, 20 minutos
+                        tooltip.add(Component.translatable("gui.playerstats.ability.item_retention_desc", extraMinutes, totalMinutes, displayLvl, maxLvl));
                     } else {
                         String shortKey = descId.replace("attribute.playerstats.", "");
                         String descKey = "gui.playerstats.ability." + shortKey + "_desc";

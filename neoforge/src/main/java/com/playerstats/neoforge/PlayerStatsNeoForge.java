@@ -9,6 +9,7 @@ import com.playerstats.items.ModItems;
 import com.playerstats.neoforge.client.ModClientConfigScreen;
 import com.playerstats.neoforge.config.NeoForgeConfig;
 import com.playerstats.neoforge.event.NeoForgeEvents;
+import com.playerstats.neoforge.gametest.AbilityNeoForgeGameTests;
 import com.playerstats.neoforge.platform.NeoForgeRegistryHelper;
 import com.playerstats.network.*;
 import com.playerstats.sounds.ModSounds;
@@ -55,6 +56,7 @@ public class PlayerStatsNeoForge {
         modEventBus.addListener(this::onEntityAttributeModification);
         modEventBus.addListener(this::onRegisterPayloads);
         modEventBus.addListener(this::onConfigReload);
+        AbilityNeoForgeGameTests.register(modEventBus);
 
         if (FMLEnvironment.getDist() == Dist.CLIENT) {
             modEventBus.addListener(this::registerBindings);

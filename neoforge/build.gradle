@@ -24,4 +24,7 @@ runs {
         server()
         argument '--nogui'
     }
+
+    gameTestServer {
+    }
 }

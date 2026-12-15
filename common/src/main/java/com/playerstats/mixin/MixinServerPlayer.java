@@ -1,6 +1,7 @@
 package com.playerstats.mixin;
 
 import com.playerstats.event.InfiniteIceHandler;
+import com.playerstats.event.ItemRetentionHandler;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -26,6 +27,14 @@ public abstract class MixinServerPlayer {
                 player.containerMenu.broadcastChanges();
             }
             cir.setReturnValue(null);
+        }
+    }
+
+    @Inject(method = "drop(Lnet/minecraft/world/item/ItemStack;ZZ)Lnet/minecraft/world/entity/item/ItemEntity;", at = @At("RETURN"))
+    private void playerstats$onDropReturn(ItemStack itemStack, boolean throwRandomly, boolean retainOwnership, CallbackInfoReturnable<ItemEntity> cir) {
+        ItemEntity dropped = cir.getReturnValue();
+        if (dropped != null) {
+            ItemRetentionHandler.applyItemRetention((ServerPlayer) (Object) this, dropped);
         }
     }
 }
