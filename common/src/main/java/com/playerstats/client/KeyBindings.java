@@ -1,5 +1,6 @@
 package com.playerstats.client;
 
+import com.playerstats.network.ActivateHomewardCallPacket;
 import com.playerstats.network.ActivateInfiniteIcePacket;
 import com.playerstats.network.PacketHandler;
 import net.minecraft.client.Minecraft;
@@ -31,6 +32,10 @@ public class KeyBindings {
 
         if (KeyMappings.ACTIVATE_ICE_KEY.consumeClick()) {
             PacketHandler.sendToServer(new ActivateInfiniteIcePacket());
+        }
+
+        if (KeyMappings.ACTIVATE_HOMEWARD_CALL_KEY.consumeClick()) {
+            PacketHandler.sendToServer(new ActivateHomewardCallPacket());
         }
 
         // Ritmo acelerado de colocação: se estiver segurando Infinite Ice e segurando o botão direito

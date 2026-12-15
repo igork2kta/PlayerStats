@@ -16,6 +16,7 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
         KeyBindingHelper.registerKeyBinding(KeyMappings.OPEN_STATS_KEY);
         KeyBindingHelper.registerKeyBinding(KeyMappings.OPEN_ENTITY_STATS_KEY);
         KeyBindingHelper.registerKeyBinding(KeyMappings.ACTIVATE_ICE_KEY);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.ACTIVATE_HOMEWARD_CALL_KEY);
 
         // Client Tick para checar pressionamento das teclas
         ClientTickEvents.END_CLIENT_TICK.register(client -> KeyBindings.handleClientTick());
@@ -35,5 +36,8 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(BoostsSyncPacket.TYPE,
                 (pkt, context) -> context.client().execute(() -> PacketHandler.handleBoostsSync(pkt)));
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncHomewardCallStatusPacket.TYPE,
+                (pkt, context) -> context.client().execute(() -> PacketHandler.handleSyncHomewardCallStatus(pkt)));
     }
 }

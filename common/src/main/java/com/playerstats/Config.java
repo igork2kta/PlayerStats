@@ -27,6 +27,9 @@ public class Config {
         int getBoostAmountMaxMultiplier();
         int getBoostDurationMinMinutes();
         int getBoostDurationMaxMinutes();
+        int getHomewardCallXpPer10Blocks();
+        int getHomewardCallInterdimensionalLevelCost();
+        int getHomewardCallCooldownSeconds();
         Map<String, Double> getCustomMobChances();
         Map<String, Double> getCustomAttributeIncrement();
         Set<String> getIgnoredAttributes();
@@ -53,6 +56,9 @@ public class Config {
         @Override public int getBoostAmountMaxMultiplier() { return 3; }
         @Override public int getBoostDurationMinMinutes() { return 10; }
         @Override public int getBoostDurationMaxMinutes() { return 30; }
+        @Override public int getHomewardCallXpPer10Blocks() { return 1; }
+        @Override public int getHomewardCallInterdimensionalLevelCost() { return 25; }
+        @Override public int getHomewardCallCooldownSeconds() { return 1200; }
         @Override public Map<String, Double> getCustomMobChances() { return customMobChances; }
         @Override public Map<String, Double> getCustomAttributeIncrement() { return customAttributeIncrement; }
         @Override public Set<String> getIgnoredAttributes() { return ignoredAttributes; }
@@ -80,6 +86,9 @@ public class Config {
     public static final Value<Integer> BOOST_AMOUNT_MAX_MULTIPLIER = () -> INSTANCE.getBoostAmountMaxMultiplier();
     public static final Value<Integer> BOOST_DURATION_MIN_MINUTES = () -> INSTANCE.getBoostDurationMinMinutes();
     public static final Value<Integer> BOOST_DURATION_MAX_MINUTES = () -> INSTANCE.getBoostDurationMaxMinutes();
+    public static final Value<Integer> HOMEWARD_CALL_XP_PER_10_BLOCKS = () -> INSTANCE.getHomewardCallXpPer10Blocks();
+    public static final Value<Integer> HOMEWARD_CALL_INTERDIMENSIONAL_LEVEL_COST = () -> INSTANCE.getHomewardCallInterdimensionalLevelCost();
+    public static final Value<Integer> HOMEWARD_CALL_COOLDOWN_SECONDS = () -> INSTANCE.getHomewardCallCooldownSeconds();
 
     public static Map<String, Double> getCustomMobChances() {
         return INSTANCE.getCustomMobChances();

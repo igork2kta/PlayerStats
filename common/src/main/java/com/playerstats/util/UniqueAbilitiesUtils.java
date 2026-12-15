@@ -59,11 +59,12 @@ public class UniqueAbilitiesUtils {
                 || attributeId.contains("milky_aura")
                 || attributeId.contains("howl_buff")
                 || attributeId.contains("scout_vision")
-                || attributeId.contains("item_retention");
+                || attributeId.contains("item_retention")
+                || attributeId.contains("homeward_call");
     }
 
     public static int getMaxLevel(String attributeId) {
-        if (attributeId.contains("vampirism")) {
+        if (attributeId.contains("vampirism") || attributeId.contains("homeward_call")) {
             return 5;
         }
         if (attributeId.contains("milky_aura") || attributeId.contains("howl_buff") || attributeId.contains("scout_vision") || attributeId.contains("item_retention")) {
