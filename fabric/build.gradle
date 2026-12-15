@@ -40,5 +40,12 @@ loom {
             ideConfigGenerated(true)
             runDir("run")
         }
+        gametest {
+            server()
+            name 'Game Test'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get().asFile}/junit.xml"
+            runDir 'build/gametest'
+        }
     }
 }

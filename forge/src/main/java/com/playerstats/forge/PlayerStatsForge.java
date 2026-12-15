@@ -7,6 +7,7 @@ import com.playerstats.client.KeyBindings;
 import com.playerstats.client.KeyMappings;
 import com.playerstats.forge.config.ForgeConfig;
 import com.playerstats.forge.event.ForgeEvents;
+import com.playerstats.forge.gametest.AbilityForgeGameTests;
 import com.playerstats.forge.network.ForgePacketHandler;
 import com.playerstats.forge.platform.ForgeRegistryHelper;
 import com.playerstats.items.ModItems;
@@ -18,6 +19,7 @@ import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.event.LootTableLoadEvent;
+import net.minecraftforge.event.RegisterGameTestsEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityAttributeModificationEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -50,6 +52,7 @@ public class PlayerStatsForge {
         modEventBus.addListener(this::addCreative);
         modEventBus.addListener(this::onEntityAttributeModification);
         modEventBus.addListener(this::onConfigReload);
+        modEventBus.addListener(this::onRegisterGameTests);
 
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
             modEventBus.addListener(this::onClientSetup);
@@ -64,6 +67,10 @@ public class PlayerStatsForge {
         for (EntityType<? extends LivingEntity> type : event.getTypes()) {
             ModAttributes.applyEntityAttributes(type, event::add);
         }
+    }
+
+    private void onRegisterGameTests(RegisterGameTestsEvent event) {
+        event.register(AbilityForgeGameTests.class);
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {

@@ -17,6 +17,9 @@
     ],
     "client": [
       "com.playerstats.fabric.client.PlayerStatsFabricClient"
+    ],
+    "fabric-gametest": [
+      "com.playerstats.fabric.gametest.AbilityFabricGameTests"
     ]
   },
   "mixins": [

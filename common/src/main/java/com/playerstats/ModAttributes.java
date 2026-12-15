@@ -77,6 +77,11 @@ public class ModAttributes {
                     () -> new RangedAttribute("attribute.playerstats.vampirism", -1.0D, -1.0D, 5.0D)
                             .setSyncable(true));
 
+    public static final Supplier<Attribute> ITEM_RETENTION =
+            Services.REGISTRY.registerAttribute("item_retention",
+                    () -> new RangedAttribute("attribute.playerstats.item_retention", -1.0D, -1.0D, 3.0D)
+                            .setSyncable(true));
+
     public static void applyEntityAttributes(EntityType<? extends LivingEntity> type, BiConsumer<EntityType<? extends LivingEntity>, Attribute> consumer) {
         if (type.getCategory() == MobCategory.CREATURE || type == EntityType.PLAYER) {
             consumer.accept(type, REBIRTH.get());
@@ -85,6 +90,7 @@ public class ModAttributes {
         if (type == EntityType.PLAYER) {
             consumer.accept(type, INFINITE_ICE.get());
             consumer.accept(type, VAMPIRISM.get());
+            consumer.accept(type, ITEM_RETENTION.get());
         }
 
         if (type != EntityType.PLAYER) {

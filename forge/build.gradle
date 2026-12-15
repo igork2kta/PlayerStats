@@ -34,6 +34,10 @@ legacyForge {
         server {
             server()
         }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
     }
 
     mods {

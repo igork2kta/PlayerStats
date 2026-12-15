@@ -165,6 +165,8 @@
   "gui.playerstats.ability.infinite_ice_desc": "Habilidade ativa que concede blocos temporários de gelo infinito para construção e travessia.",
   "attribute.playerstats.vampirism": "Vampirismo",
   "gui.playerstats.ability.vampirism_desc": "Tem %s%% de chance de ativar ao acertar golpes, restaurando %s%% do dano em vida (Nível %s/%s).",
+  "attribute.playerstats.item_retention": "Retenção de Itens",
+  "gui.playerstats.ability.item_retention_desc": "Aumenta em +%s min (%s min no total) o tempo que seus itens dropados permanecem no chão (Nível %s/%s).",
   "gui.playerstats.ability_acquired_yes": "Adquirida: Sim",
   "gui.playerstats.ability_acquired_no": "Adquirida: Não",
   "gui.playerstats.ability_not_unlocked": "Status: Não Desbloqueada",
