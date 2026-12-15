@@ -248,7 +248,6 @@ public class StatsScreen extends Screen {
                     }
                 }
 
-
                 // Tooltip informativa do atributo (Sempre ativa)
                 int mouseX1 = pos;
                 int mouseX2 = leftPos + BG_WIDTH - 40;
@@ -256,103 +255,9 @@ public class StatsScreen extends Screen {
                 int mouseY2 = y + LINE_HEIGHT;
 
                 if (mouseX >= mouseX1 && mouseX <= mouseX2 && mouseY >= mouseY1 && mouseY <= mouseY2) {
-                    double increment = AttributeUtils.getIncrement(instance);
-                    double baseValue = instance.getBaseValue();
-                    double currentValue = displayValue;
-
-                    double pointsBonus;
-                    int pointsInvested;
-                    if (isDisabled) {
-                        pointsInvested = syncedUpgrades;
-                        pointsBonus = syncedUpgrades * increment;
-                    } else if (syncedUpgrades <= 0 && modifier != null) {
-                        pointsInvested = 0;
-                        pointsBonus = 0.0;
-                    } else {
-                        pointsBonus = modifier != null ? modifier.amount() : (syncedUpgrades * increment);
-                        pointsInvested = Math.abs(increment) > 0.0001 && Math.abs(pointsBonus) > 0.0001
-                                ? (int) Math.round(pointsBonus / increment) : syncedUpgrades;
-                    }
-
-                    double effectiveValue = isDisabled ? currentValue + pointsBonus : currentValue;
-                    double nextValue = effectiveValue + increment;
-
-                    List<Component> tooltip = new ArrayList<>();
-                    // Título em destaque
-                    tooltip.add(Component.literal(name).withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-
-                    if (pointsInvested > 0) {
-                        if (isDisabled) {
-                            tooltip.add(Component.translatable("gui.playerstats.attribute_status_inactive")
-                                    .withStyle(s -> s.withColor(0xFF5555)));
-                        } else {
-                            tooltip.add(Component.translatable("gui.playerstats.attribute_status_active")
-                                    .withStyle(s -> s.withColor(0x55FF55)));
-                        }
-                    }
-
-                    boolean isMaxed = AttributeUtils.isMaxed(instance, effectiveValue);
-                    Double limitValue = AttributeUtils.getAttributeLimit(instance);
-
-                    if (isMaxed) {
-                        tooltip.add(Component.translatable("gui.playerstats.tooltip.max_reached")
-                                .withStyle(ChatFormatting.RED, ChatFormatting.BOLD));
-                    } else {
-                        // Ganho por ponto e prévia do próximo nível
-                        String incFormatted = (increment > 0 ? "+" : "") + String.format(Locale.ROOT, "%.2f", increment);
-                        tooltip.add(Component.translatable("gui.playerstats.tooltip.increment", incFormatted)
-                                .withStyle(ChatFormatting.GREEN));
-
-                        tooltip.add(Component.translatable("gui.playerstats.tooltip.next_value",
-                                String.format(Locale.ROOT, "%.2f", nextValue), incFormatted)
-                                .withStyle(ChatFormatting.AQUA));
-                    }
-
-                    // Valores atuais e detalhes
-                    tooltip.add(Component.translatable("gui.playerstats.tooltip.base_value", String.format(Locale.ROOT, "%.2f", baseValue))
-                            .withStyle(ChatFormatting.GRAY));
-
-                    if (limitValue != null) {
-                        if (increment < 0) {
-                            tooltip.add(Component.translatable("gui.playerstats.tooltip.min_value", String.format(Locale.ROOT, "%.2f", limitValue))
-                                    .withStyle(ChatFormatting.GOLD));
-                        } else {
-                            tooltip.add(Component.translatable("gui.playerstats.tooltip.max_value", String.format(Locale.ROOT, "%.2f", limitValue))
-                                    .withStyle(ChatFormatting.GOLD));
-                        }
-                    }
-
-                    if (pointsInvested > 0 || Math.abs(pointsBonus) > 0.0001) {
-                        String bonusFormatted = (pointsBonus > 0 ? "+" : "") + String.format(Locale.ROOT, "%.2f", pointsBonus);
-                        tooltip.add(Component.translatable("gui.playerstats.tooltip.points_bonus", bonusFormatted, pointsInvested)
-                                .withStyle(isDisabled ? ChatFormatting.GRAY : ChatFormatting.DARK_GREEN));
-                    }
-
-                    ClientBoostCache.BoostInfo boost = ClientBoostCache.activeBoosts.get(attr);
-                    if (boost != null) {
-                        tooltip.add(Component.translatable("gui.playerstats.tooltip.boost",
-                                String.format(Locale.ROOT, "%.2f", boost.amount), boost.secondsRemaining)
-                                .withStyle(ChatFormatting.LIGHT_PURPLE));
-                    }
-
-                    tooltip.add(Component.translatable("gui.playerstats.tooltip.current_value", String.format(Locale.ROOT, "%.2f", currentValue))
-                            .withStyle(ChatFormatting.WHITE));
-
-                    if (pointsInvested > 0) {
-                        tooltip.add(Component.translatable("gui.playerstats.ability_toggle_hint")
-                                .withStyle(s -> s.withItalic(true).withColor(0xAAAAAA)));
-                    }
-
-                    // ID técnico
-                    tooltip.add(Component.translatable("gui.playerstats.tooltip.attribute_id", attr.getDescriptionId())
-                            .withStyle(ChatFormatting.DARK_GRAY));
-
-                    // Mod de Origem
-                    String modNamespace = attrLocation != null ? attrLocation.getNamespace() : "minecraft";
-                    String modName = com.playerstats.platform.Services.PLATFORM.getModName(modNamespace);
-
-                    tooltip.add(Component.literal(modName).withStyle(ChatFormatting.BLUE, ChatFormatting.ITALIC));
-
+                    List<Component> tooltip = StatsTooltipUtils.buildAttributeTooltip(
+                            name, attr, instance, attrLocation, modifier, displayValue, syncedUpgrades, isDisabled
+                    );
                     guiGraphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
                 }
 
@@ -366,8 +271,6 @@ public class StatsScreen extends Screen {
                 MutableComponent text = hasXp
                         ? Component.translatable("gui.playerstats.can_reset", requiredXpforReset).withStyle(s -> s.withColor(0x00FF00))
                         : Component.translatable("gui.playerstats.cant_reset", requiredXpforReset).withStyle(s -> s.withColor(0xFF5555));
-
-
                 guiGraphics.renderTooltip(font, text, mouseX, mouseY);
             }
         }
@@ -453,56 +356,10 @@ public class StatsScreen extends Screen {
                 int mouseY2 = y + LINE_HEIGHT;
 
                 if (mouseX >= mouseX1 && mouseX <= mouseX2 && mouseY >= mouseY1 && mouseY <= mouseY2) {
-                    List<Component> tooltip = new java.util.ArrayList<>();
-                    tooltip.add(Component.translatable(descId).withStyle(s -> s.withBold(true).withColor(0xFFFFFF)));
-
-                    if (!isAcquired) {
-                        tooltip.add(Component.translatable("gui.playerstats.ability_acquired_no").withStyle(s -> s.withColor(0xAAAAAA)));
-                    } else {
-                        tooltip.add(Component.translatable("gui.playerstats.ability_acquired_yes").withStyle(s -> s.withColor(0x55FF55)));
-                        if (!isClientActive) {
-                            tooltip.add(Component.translatable("gui.playerstats.ability_status_inactive").withStyle(s -> s.withColor(0xFF5555)));
-                        } else {
-                            tooltip.add(Component.translatable("gui.playerstats.ability_status_active").withStyle(s -> s.withColor(0x55FF55)));
-                        }
-                        if (UniqueAbilitiesUtils.isLeveledAbility(descId) && activeLvl >= maxLvl) {
-                            tooltip.add(Component.translatable("gui.playerstats.tooltip.max_reached").withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD));
-                        }
-                    }
-
-                    if (descId.contains("vampirism")) {
-                        int displayLvl = Math.max(Math.max(1, currentVal), cachedLvl);
-                        int procChance = 30 + (displayLvl - 1) * 5;
-                        int healPercent = 10 + (displayLvl - 1) * 2;
-                        tooltip.add(Component.translatable("gui.playerstats.ability.vampirism_desc", procChance, healPercent, displayLvl, maxLvl));
-                    } else if (descId.contains("milky_aura")) {
-                        int displayLvl = Math.max(Math.max(1, currentVal), cachedLvl);
-                        int radius = 1 + (displayLvl * 2); // 3, 5, 7 blocos
-                        tooltip.add(Component.translatable("gui.playerstats.ability.milky_aura_desc", radius, displayLvl, maxLvl));
-                    } else if (descId.contains("howl_buff")) {
-                        int displayLvl = Math.max(Math.max(1, currentVal), cachedLvl);
-                        int radius = 4 + (displayLvl * 4); // 8, 12, 16 blocos
-                        int duration = 15 + (displayLvl * 15); // 30s, 45s, 60s
-                        int cooldown = Math.max(60, 240 - displayLvl * 60); // 180s, 120s, 60s
-                        tooltip.add(Component.translatable("gui.playerstats.ability.howl_buff_desc", radius, duration, cooldown, displayLvl, maxLvl));
-                    } else if (descId.contains("scout_vision")) {
-                        int displayLvl = Math.max(Math.max(1, currentVal), cachedLvl);
-                        int radius = 16 + ((displayLvl - 1) * 8); // 16, 24, 32 blocos
-                        tooltip.add(Component.translatable("gui.playerstats.ability.scout_vision_desc", radius, displayLvl, maxLvl));
-                    } else {
-                        String shortKey = descId.replace("attribute.playerstats.", "");
-                        String descKey = "gui.playerstats.ability." + shortKey + "_desc";
-                        tooltip.add(Component.translatable(descKey).withStyle(s -> s.withColor(0xDDDDDD)));
-                    }
-
-                    if (isAcquired && canToggleAbility(descId)) {
-                        tooltip.add(Component.translatable("gui.playerstats.ability_toggle_hint").withStyle(s -> s.withItalic(true).withColor(0xAAAAAA)));
-                    }
-
-                    if (Config.DEBUG_MODE.get()) {
-                        tooltip.add(Component.literal("ID: " + descId).withStyle(s -> s.withColor(0x888888)));
-                    }
-
+                    List<Component> tooltip = StatsTooltipUtils.buildAbilityTooltip(
+                            descId, currentVal, cachedLvl, activeLvl, maxLvl,
+                            isAcquired, isClientActive, canToggleAbility(descId)
+                    );
                     guiGraphics.renderComponentTooltip(font, tooltip, mouseX, mouseY);
                 }
 

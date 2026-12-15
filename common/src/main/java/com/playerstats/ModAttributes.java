@@ -64,6 +64,10 @@ public class ModAttributes {
             Services.REGISTRY.registerAttribute("vampirism",
                     () -> new RangedAttribute("attribute.playerstats.vampirism", -1.0D, -1.0D, 5.0D).setSyncable(true));
 
+    public static final Holder<Attribute> ITEM_RETENTION =
+            Services.REGISTRY.registerAttribute("item_retention",
+                    () -> new RangedAttribute("attribute.playerstats.item_retention", -1.0D, -1.0D, 3.0D).setSyncable(true));
+
     public static void init() {
     }
 
@@ -75,6 +79,7 @@ public class ModAttributes {
         if (type == EntityType.PLAYER) {
             consumer.accept(type, ModAttributes.INFINITE_ICE);
             consumer.accept(type, ModAttributes.VAMPIRISM);
+            consumer.accept(type, ModAttributes.ITEM_RETENTION);
         }
 
         if (type != EntityType.PLAYER) {

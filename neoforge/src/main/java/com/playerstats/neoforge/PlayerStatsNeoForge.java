@@ -9,6 +9,7 @@ import com.playerstats.items.ModItems;
 import com.playerstats.neoforge.client.ModClientConfigScreen;
 import com.playerstats.neoforge.config.NeoForgeConfig;
 import com.playerstats.neoforge.event.NeoForgeEvents;
+import com.playerstats.neoforge.gametest.AbilityNeoForgeGameTests;
 import com.playerstats.neoforge.platform.NeoForgeRegistryHelper;
 import com.playerstats.network.*;
 import com.playerstats.util.ModDataComponents;
@@ -29,6 +30,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeModificationEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
@@ -53,6 +55,7 @@ public class PlayerStatsNeoForge {
         modEventBus.addListener(this::onEntityAttributeModification);
         modEventBus.addListener(this::onRegisterPayloads);
         modEventBus.addListener(this::onConfigReload);
+        modEventBus.addListener(this::onRegisterGameTests);
 
         if (FMLEnvironment.dist == Dist.CLIENT) {
             modEventBus.addListener(this::registerBindings);
@@ -156,6 +159,10 @@ public class PlayerStatsNeoForge {
                 NeoForgeConfig.reload();
             }
         }
+    }
+
+    private void onRegisterGameTests(RegisterGameTestsEvent event) {
+        event.register(AbilityNeoForgeGameTests.class);
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
