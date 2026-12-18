@@ -11,7 +11,10 @@ public class ForgeConfig implements Config.IConfigValues {
     public static final ForgeConfigSpec COMMON;
     public static final ForgeConfigSpec SERVER;
 
+    private static final int CURRENT_CONFIG_VERSION = 1;
+
     public static final ForgeConfigSpec.BooleanValue DEBUG_MODE;
+    public static final ForgeConfigSpec.IntValue CONFIG_VERSION;
     public static final ForgeConfigSpec.BooleanValue RESET_ON_DEATH;
     public static final ForgeConfigSpec.ConfigValue<Integer> HIGH_HEALTH;
 
@@ -52,6 +55,7 @@ public class ForgeConfig implements Config.IConfigValues {
 
         ForgeConfigSpec.Builder serverBuilder = new ForgeConfigSpec.Builder();
         serverBuilder.comment("General configuration options").translation("playerstats.configuration.geral").push("geral");
+        CONFIG_VERSION = serverBuilder.comment("Internal config version for automatic migrations (do not edit)").translation("playerstats.configuration.config_version").defineInRange("configVersion", 0, 0, Integer.MAX_VALUE);
         RESET_ON_DEATH = serverBuilder.comment("Reset attributes on death").translation("playerstats.configuration.reset_on_death").define("resetOnDeath", false);
         HIGH_HEALTH = serverBuilder.comment("Amount of health considered high").translation("playerstats.configuration.high_health_amount").define("highHealthAmount", 50);
         serverBuilder.pop();
@@ -100,6 +104,21 @@ public class ForgeConfig implements Config.IConfigValues {
     }
 
     public static void reloadCache() {
+        if (!SERVER.isLoaded()) return;
+
+        if (CONFIG_VERSION.get() < CURRENT_CONFIG_VERSION) {
+            Set<String> merged = new LinkedHashSet<>(AttributeUtils.IGNORED_ATTRIBUTES);
+            for (String entry : IGNORED_ATTRIBUTES.get()) {
+                String trimmed = entry.trim();
+                if (!trimmed.isEmpty()) {
+                    merged.add(trimmed);
+                }
+            }
+            IGNORED_ATTRIBUTES.set(new ArrayList<>(merged));
+            CONFIG_VERSION.set(CURRENT_CONFIG_VERSION);
+            SERVER.save();
+        }
+
         cachedCustomMobChances.clear();
         for (String entry : CUSTOM_MOB_CHANCES.get()) {
             String[] split = entry.split("=");
@@ -121,7 +140,12 @@ public class ForgeConfig implements Config.IConfigValues {
         }
 
         cachedIgnoredAttributes.clear();
-        cachedIgnoredAttributes.addAll(IGNORED_ATTRIBUTES.get());
+        for (String entry : IGNORED_ATTRIBUTES.get()) {
+            String trimmed = entry.trim();
+            if (!trimmed.isEmpty()) {
+                cachedIgnoredAttributes.add(trimmed);
+            }
+        }
     }
 
     @Override public boolean isDebugMode() { return DEBUG_MODE.get(); }
@@ -145,5 +169,5 @@ public class ForgeConfig implements Config.IConfigValues {
     @Override public int getHomewardCallCooldownSeconds() { return HOMEWARD_CALL_COOLDOWN_SECONDS.get(); }
     @Override public Map<String, Double> getCustomMobChances() { return cachedCustomMobChances; }
     @Override public Map<String, Double> getCustomAttributeIncrement() { return cachedCustomAttributeIncrement; }
-    @Override public Set<String> getIgnoredAttributes() { return cachedIgnoredAttributes; }
+    @Override public Set<String> getIgnoredAttributes() { return !SERVER.isLoaded() ? new HashSet<>(AttributeUtils.IGNORED_ATTRIBUTES) : cachedIgnoredAttributes; }
 }

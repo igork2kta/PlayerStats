@@ -1,15 +1,19 @@
 package com.playerstats.util;
 
 import com.playerstats.Config;
+import com.playerstats.platform.Services;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -177,12 +181,64 @@ public class AttributeUtils {
                     if (instance == null || !instance.getAttribute().isClientSyncable()) return false;
                     if (attr.getDescriptionId().contains("playerstats")) return false;
                     if (Config.getCachedIgnoredAttributes().contains(attr.getDescriptionId())) return false;
-                    if (!searchText.isEmpty()) {
-                        String name = AttributeUtils.getAttributeName(attr).toLowerCase();
-                        return name.contains(searchText);
-                    }
-                    return true;
+                    return matchesSearch(attr, searchText);
                 }).toList();
+    }
+
+    /**
+     * Filtra um atributo pela barra de pesquisa, suportando prefixo @mod (estilo JEI)
+     * combinado ou não com termos do nome do atributo (ex: "@minecraft", "@minecraft vida").
+     */
+    public static boolean matchesSearch(Attribute attr, String searchText) {
+        if (searchText == null || searchText.isBlank()) {
+            return true;
+        }
+
+        String normalizedSearch = searchText.trim().toLowerCase(Locale.ROOT);
+        if (normalizedSearch.isEmpty()) {
+            return true;
+        }
+
+        List<String> modQueries = new ArrayList<>();
+        StringBuilder nameQueryBuilder = new StringBuilder();
+
+        for (String token : normalizedSearch.split("\\s+")) {
+            if (token.startsWith("@")) {
+                String modTerm = token.substring(1);
+                if (!modTerm.isEmpty()) {
+                    modQueries.add(modTerm);
+                }
+            } else {
+                if (!nameQueryBuilder.isEmpty()) {
+                    nameQueryBuilder.append(' ');
+                }
+                nameQueryBuilder.append(token);
+            }
+        }
+
+        if (!modQueries.isEmpty()) {
+            ResourceLocation attrLocation = BuiltInRegistries.ATTRIBUTE.getKey(attr);
+            String modNamespace = (attrLocation != null ? attrLocation.getNamespace() : "minecraft").toLowerCase(Locale.ROOT);
+            String rawModName = Services.PLATFORM.getModName(modNamespace);
+            String modName = rawModName != null ? rawModName.toLowerCase(Locale.ROOT) : modNamespace;
+            String modNameCompact = modName.replace(" ", "");
+
+            for (String modQuery : modQueries) {
+                if (!modNamespace.contains(modQuery)
+                        && !modName.contains(modQuery)
+                        && !modNameCompact.contains(modQuery)) {
+                    return false;
+                }
+            }
+        }
+
+        String nameQuery = nameQueryBuilder.toString();
+        if (!nameQuery.isEmpty()) {
+            String attrName = getAttributeName(attr).toLowerCase(Locale.ROOT);
+            return attrName.contains(nameQuery);
+        }
+
+        return true;
     }
 
     public static AttributeInstance getAttributeInstance(LivingEntity entity, Attribute attribute) {
@@ -196,11 +252,7 @@ public class AttributeUtils {
                     if (attr.getAttribute().getDescriptionId().contains("rebirth") && !player.level().getLevelData().isHardcore()) return false;
                 }
 
-                if (!searchText.isEmpty()) {
-                    String name = AttributeUtils.getAttributeName(attr.getAttribute()).toLowerCase();
-                    return name.contains(searchText);
-                }
-                return true;
+                return matchesSearch(attr.getAttribute(), searchText);
             }
             return false;
         }).toList();
