@@ -48,6 +48,8 @@
 
   "playerstats.configuration.debug_mode": "Modo Debug",
   "playerstats.configuration.debug_mode.tooltip": "Ativa o modo debug para exibir logs detalhados de desenvolvimento no console.",
+  "playerstats.configuration.config_version": "Versão da Configuração",
+  "playerstats.configuration.config_version.tooltip": "Versão interna da configuração usada para migrações automáticas. Não edite manualmente.",
   "playerstats.configuration.reset_on_death": "Resetar ao Morrer",
   "playerstats.configuration.reset_on_death.tooltip": "Se ativado, todos os atributos e melhorias do jogador são resetados ao morrer.",
   "playerstats.configuration.high_health_amount": "Limite de Vida Alta",
