@@ -22,8 +22,6 @@ import net.minecraft.world.phys.Vec3;
 public class HomewardCallHandler {
 
     public static final String NBT_HOMEWARD_COOLDOWN = "HomewardCallCooldown";
-    public static final String NBT_HOMEWARD_CONFIRM_UNTIL = "HomewardCallConfirmUntil";
-    public static final int CONFIRM_WINDOW_TICKS = 100; // 5 segundos
     public static final int BASE_XP_COST = 15;
     public static final int MAX_DISTANCE_CAP = 50000;
 
@@ -68,14 +66,6 @@ public class HomewardCallHandler {
                 return;
             }
 
-            if (!hasPendingConfirmation(player, data)) {
-                armConfirmation(player, data);
-                player.displayClientMessage(Component.translatable("gui.playerstats.homeward_call_confirm_levels", levelCost)
-                        .withStyle(ChatFormatting.YELLOW), true);
-                return;
-            }
-
-            data.remove(NBT_HOMEWARD_CONFIRM_UNTIL);
             if (!player.isCreative() && levelCost > 0) {
                 player.giveExperienceLevels(-levelCost);
             }
@@ -104,14 +94,6 @@ public class HomewardCallHandler {
             return;
         }
 
-        if (!hasPendingConfirmation(player, data)) {
-            armConfirmation(player, data);
-            player.displayClientMessage(Component.translatable("gui.playerstats.homeward_call_confirm_points", xpCost, approxLevels, roundedDistance)
-                    .withStyle(ChatFormatting.YELLOW), true);
-            return;
-        }
-
-        data.remove(NBT_HOMEWARD_CONFIRM_UNTIL);
         if (!player.isCreative() && xpCost > 0) {
             player.giveExperiencePoints(-xpCost);
         }
@@ -185,10 +167,15 @@ public class HomewardCallHandler {
             player.stopRiding();
         }
         player.resetFallDistance();
-        player.changeDimension(transition);
 
         ServerLevel targetLevel = transition.newLevel();
         Vec3 targetPos = transition.pos();
+        if (player.connection != null) {
+            player.changeDimension(transition);
+        } else {
+            player.setPos(targetPos.x, targetPos.y, targetPos.z);
+        }
+
         targetLevel.sendParticles(ParticleTypes.PORTAL, targetPos.x, targetPos.y + 1.0D, targetPos.z, 30, 0.5D, 0.8D, 0.5D, 0.2D);
         targetLevel.playSound(null, targetPos.x, targetPos.y, targetPos.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 1.0F, 1.1F);
 
@@ -207,6 +194,11 @@ public class HomewardCallHandler {
         int currentCooldownTicks = data.getInt(NBT_HOMEWARD_COOLDOWN);
         int cooldownSeconds = currentCooldownTicks > 0 ? (currentCooldownTicks + 19) / 20 : 0;
 
+        int iceTimerTicks = data.getInt(InfiniteIceHandler.NBT_ICE_TIMER);
+        int iceActiveSeconds = iceTimerTicks > 0 ? (iceTimerTicks + 19) / 20 : 0;
+        int iceCooldownTicks = data.getInt(InfiniteIceHandler.NBT_ICE_COOLDOWN);
+        int iceCooldownSeconds = iceCooldownTicks > 0 ? (iceCooldownTicks + 19) / 20 : 0;
+
         DimensionTransition transition = player.findRespawnPositionAndUseSpawnBlock(true, DimensionTransition.DO_NOTHING);
         ServerLevel targetLevel = transition.newLevel();
         Vec3 targetPos = transition.pos();
@@ -220,7 +212,7 @@ public class HomewardCallHandler {
             boolean hasEnoughXp = player.isCreative() || player.experienceLevel >= levelCost;
             boolean inRange = level >= 5;
             PacketHandler.sendToClient(new SyncHomewardCallStatusPacket(
-                    true, -1, levelCost, hasEnoughXp, inRange, -1, cooldownSeconds
+                    true, -1, levelCost, hasEnoughXp, inRange, -1, cooldownSeconds, iceActiveSeconds, iceCooldownSeconds
             ), player);
             return;
         }
@@ -235,20 +227,8 @@ public class HomewardCallHandler {
         boolean hasEnoughXp = player.isCreative() || getTotalExperiencePoints(player) >= xpCost;
 
         PacketHandler.sendToClient(new SyncHomewardCallStatusPacket(
-                false, roundedDistance, xpCost, hasEnoughXp, inRange, maxRangeInt, cooldownSeconds
+                false, roundedDistance, xpCost, hasEnoughXp, inRange, maxRangeInt, cooldownSeconds, iceActiveSeconds, iceCooldownSeconds
         ), player);
-    }
-
-    private static boolean hasPendingConfirmation(ServerPlayer player, CompoundTag data) {
-        if (!data.contains(NBT_HOMEWARD_CONFIRM_UNTIL)) {
-            return false;
-        }
-        long confirmUntil = data.getLong(NBT_HOMEWARD_CONFIRM_UNTIL);
-        return player.server.getTickCount() <= confirmUntil;
-    }
-
-    private static void armConfirmation(ServerPlayer player, CompoundTag data) {
-        data.putLong(NBT_HOMEWARD_CONFIRM_UNTIL, player.server.getTickCount() + CONFIRM_WINDOW_TICKS);
     }
 
     private static String formatTime(int totalSeconds) {

@@ -92,6 +92,8 @@ public class PacketHandler {
                         msg.inRange(),
                         msg.maxRange(),
                         msg.cooldownSeconds(),
+                        msg.iceActiveSeconds(),
+                        msg.iceCooldownSeconds(),
                         System.currentTimeMillis()
                 )
         );

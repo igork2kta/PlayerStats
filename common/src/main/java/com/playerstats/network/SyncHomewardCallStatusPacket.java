@@ -12,7 +12,9 @@ public record SyncHomewardCallStatusPacket(
         boolean hasEnoughXp,
         boolean inRange,
         int maxRange,
-        int cooldownSeconds
+        int cooldownSeconds,
+        int iceActiveSeconds,
+        int iceCooldownSeconds
 ) implements CustomPacketPayload {
 
     public static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath("playerstats", "sync_homeward_call_status");
@@ -29,6 +31,8 @@ public record SyncHomewardCallStatusPacket(
         buf.writeBoolean(msg.inRange);
         buf.writeInt(msg.maxRange);
         buf.writeInt(msg.cooldownSeconds);
+        buf.writeInt(msg.iceActiveSeconds);
+        buf.writeInt(msg.iceCooldownSeconds);
     }
 
     private static SyncHomewardCallStatusPacket decode(FriendlyByteBuf buf) {
@@ -38,6 +42,8 @@ public record SyncHomewardCallStatusPacket(
                 buf.readInt(),
                 buf.readBoolean(),
                 buf.readBoolean(),
+                buf.readInt(),
+                buf.readInt(),
                 buf.readInt(),
                 buf.readInt()
         );

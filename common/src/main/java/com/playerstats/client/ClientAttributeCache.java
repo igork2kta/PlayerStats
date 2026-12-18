@@ -22,12 +22,26 @@ public class ClientAttributeCache {
             boolean inRange,
             int maxRange,
             int cooldownSeconds,
+            int iceActiveSeconds,
+            int iceCooldownSeconds,
             long syncedAtMillis
     ) {
         public int getRemainingCooldownSeconds() {
             if (cooldownSeconds <= 0) return 0;
             long elapsedSeconds = (System.currentTimeMillis() - syncedAtMillis) / 1000L;
             return (int) Math.max(0L, cooldownSeconds - elapsedSeconds);
+        }
+
+        public int getRemainingIceActiveSeconds() {
+            if (iceActiveSeconds <= 0) return 0;
+            long elapsedSeconds = (System.currentTimeMillis() - syncedAtMillis) / 1000L;
+            return (int) Math.max(0L, iceActiveSeconds - elapsedSeconds);
+        }
+
+        public int getRemainingIceCooldownSeconds() {
+            if (iceCooldownSeconds <= 0) return 0;
+            long elapsedSeconds = (System.currentTimeMillis() - syncedAtMillis) / 1000L;
+            return (int) Math.max(0L, iceCooldownSeconds - elapsedSeconds);
         }
     }
 

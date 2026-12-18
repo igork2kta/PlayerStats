@@ -61,4 +61,19 @@ public class AbilityFabricGameTests implements FabricGameTest {
     public void uniqueAbilitiesValidationAndToggle(GameTestHelper helper) {
         AbilityGameTests.uniqueAbilitiesValidationAndToggle(helper);
     }
+
+    @GameTest(template = "playerstats:empty")
+    public void homewardCallCostAndLevelCalculations(GameTestHelper helper) {
+        AbilityGameTests.homewardCallCostAndLevelCalculations(helper);
+    }
+
+    @GameTest(template = "playerstats:empty")
+    public void homewardCallBlockedWhenLockedNoXpOrOutOfRange(GameTestHelper helper) {
+        AbilityGameTests.homewardCallBlockedWhenLockedNoXpOrOutOfRange(helper);
+    }
+
+    @GameTest(template = "playerstats:empty")
+    public void homewardCallTeleportsConsumesXpAndAppliesCooldown(GameTestHelper helper) {
+        AbilityGameTests.homewardCallTeleportsConsumesXpAndAppliesCooldown(helper);
+    }
 }

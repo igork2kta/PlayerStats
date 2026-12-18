@@ -182,6 +182,13 @@ public final class StatsTooltipUtils {
             }
         }
 
+        if (descId.contains("infinite_ice") || descId.contains("homeward_call")) {
+            Component keyName = KeyMappings.ACTIVATE_ABILITY_MENU_KEY.getTranslatedKeyMessage().copy()
+                    .withStyle(ChatFormatting.AQUA);
+            tooltip.add(Component.translatable("gui.playerstats.ability_radial_hint", keyName)
+                    .withStyle(s -> s.withItalic(true).withColor(0xAAAAAA)));
+        }
+
         if (isAcquired && canToggle) {
             tooltip.add(Component.translatable("gui.playerstats.ability_toggle_hint")
                     .withStyle(s -> s.withItalic(true).withColor(0xAAAAAA)));

@@ -194,8 +194,7 @@ public class PlayerStatsNeoForge {
     private void registerBindings(RegisterKeyMappingsEvent event) {
         event.register(KeyMappings.OPEN_STATS_KEY);
         event.register(KeyMappings.OPEN_ENTITY_STATS_KEY);
-        event.register(KeyMappings.ACTIVATE_ICE_KEY);
-        event.register(KeyMappings.ACTIVATE_HOMEWARD_CALL_KEY);
+        event.register(KeyMappings.ACTIVATE_ABILITY_MENU_KEY);
     }
 
     @SubscribeEvent

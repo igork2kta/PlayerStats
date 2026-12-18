@@ -15,8 +15,7 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
         // Registra atalhos de teclado
         KeyBindingHelper.registerKeyBinding(KeyMappings.OPEN_STATS_KEY);
         KeyBindingHelper.registerKeyBinding(KeyMappings.OPEN_ENTITY_STATS_KEY);
-        KeyBindingHelper.registerKeyBinding(KeyMappings.ACTIVATE_ICE_KEY);
-        KeyBindingHelper.registerKeyBinding(KeyMappings.ACTIVATE_HOMEWARD_CALL_KEY);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.ACTIVATE_ABILITY_MENU_KEY);
 
         // Client Tick para checar pressionamento das teclas
         ClientTickEvents.END_CLIENT_TICK.register(client -> KeyBindings.handleClientTick());

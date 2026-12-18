@@ -22,17 +22,10 @@ public class KeyMappings {
             "key.categories.playerstats"
     );
 
-    public static final KeyMapping ACTIVATE_ICE_KEY = new KeyMapping(
-            "key.playerstats.activate_ice",
+    public static final KeyMapping ACTIVATE_ABILITY_MENU_KEY = new KeyMapping(
+            "key.playerstats.active_abilities_menu",
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_V,
-            "key.categories.playerstats"
-    );
-
-    public static final KeyMapping ACTIVATE_HOMEWARD_CALL_KEY = new KeyMapping(
-            "key.playerstats.activate_homeward_call",
-            InputConstants.Type.KEYSYM,
-            GLFW.GLFW_KEY_B,
             "key.categories.playerstats"
     );
 }
