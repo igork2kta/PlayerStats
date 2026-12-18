@@ -110,6 +110,26 @@ public class ForgePacketHandler {
                     ctx.get().setPacketHandled(true);
                 }
         );
+
+        INSTANCE.registerMessage(id++,
+                ActivateHomewardCallPacket.class,
+                ActivateHomewardCallPacket::encode,
+                ActivateHomewardCallPacket::decode,
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> PacketHandler.handleActivateHomewardCall(msg, ctx.get().getSender()));
+                    ctx.get().setPacketHandled(true);
+                }
+        );
+
+        INSTANCE.registerMessage(id++,
+                SyncHomewardCallStatusPacket.class,
+                SyncHomewardCallStatusPacket::encode,
+                SyncHomewardCallStatusPacket::decode,
+                (msg, ctx) -> {
+                    ctx.get().enqueueWork(() -> PacketHandler.handleSyncHomewardCallStatus(msg));
+                    ctx.get().setPacketHandled(true);
+                }
+        );
     }
 
     public static void sendToClient(ServerPlayer player, Object packet) {

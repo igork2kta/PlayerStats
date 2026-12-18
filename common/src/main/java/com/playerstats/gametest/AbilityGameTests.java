@@ -1,6 +1,7 @@
 package com.playerstats.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.playerstats.Config;
 import com.playerstats.ModAttributes;
 import com.playerstats.event.*;
 import com.playerstats.items.ModItems;
@@ -235,6 +236,90 @@ public final class AbilityGameTests {
                 "Patrol should store PatrolX/Y/Z in persistent data");
 
         horse.discard();
+        helper.succeed();
+    }
+
+    // --- Homeward Call ---
+
+    public static void homewardCallCostAndLevelCalculations(GameTestHelper helper) {
+        helper.assertTrue(HomewardCallHandler.calculateXpPointCost(0.0D) == 15, "Base cost at 0 blocks should be 15 XP");
+        helper.assertTrue(HomewardCallHandler.calculateXpPointCost(100.0D) == 25, "Cost at 100 blocks should be 25 XP");
+        helper.assertTrue(HomewardCallHandler.calculateXpPointCost(2000.0D) == 215, "Cost at 2000 blocks should be 215 XP");
+        helper.assertTrue(HomewardCallHandler.calculateXpPointCost(50000.0D) == 5015, "Cost at 50000 blocks should be 5015 XP");
+        helper.assertTrue(HomewardCallHandler.calculateXpPointCost(100000.0D) == 5015, "Cost above 50000 blocks should be capped at 5015 XP");
+
+        helper.assertTrue(HomewardCallHandler.getApproximateLevels(25) == 3, "25 XP should be ~3 levels");
+        helper.assertTrue(HomewardCallHandler.getApproximateLevels(215) == 12, "215 XP should be ~12 levels");
+
+        helper.assertTrue(HomewardCallHandler.getMaxRangeForLevel(1) == 2000.0D, "Level 1 range should be 2000");
+        helper.assertTrue(HomewardCallHandler.getMaxRangeForLevel(2) == 10000.0D, "Level 2 range should be 10000");
+        helper.assertTrue(HomewardCallHandler.getMaxRangeForLevel(3) == 50000.0D, "Level 3 range should be 50000");
+        helper.assertTrue(Double.isInfinite(HomewardCallHandler.getMaxRangeForLevel(4)), "Level 4 range should be infinite");
+        helper.assertTrue(UniqueAbilitiesUtils.isLeveledAbility("playerstats:homeward_call"), "Homeward Call should be a leveled ability");
+        helper.assertTrue(UniqueAbilitiesUtils.getMaxLevel("playerstats:homeward_call") == 5, "Homeward Call max level should be 5");
+
+        helper.succeed();
+    }
+
+    public static void homewardCallBlockedWhenLockedNoXpOrOutOfRange(GameTestHelper helper) {
+        ServerPlayer player = createTestPlayer(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos respawnPos = BlockPos.containing(helper.absoluteVec(new Vec3(101.5, 1.0, 1.5)));
+        player.setRespawnPosition(level.dimension(), respawnPos, 0.0F, true, false);
+        CompoundTag data = Services.PLATFORM.getPersistentData(player);
+
+        // 1. Bloqueado quando nao desbloqueada
+        HomewardCallHandler.activateAbility(player);
+        helper.assertTrue(data.getInt(HomewardCallHandler.NBT_HOMEWARD_COOLDOWN) == 0, "Locked Homeward Call should not start cooldown");
+
+        // 2. Bloqueado quando nao tem XP suficiente
+        setAttributeLevel(player, ModAttributes.HOMEWARD_CALL.get(), 1.0D);
+        HomewardCallHandler.activateAbility(player);
+        helper.assertTrue(data.getInt(HomewardCallHandler.NBT_HOMEWARD_COOLDOWN) == 0, "Insufficient XP should not start cooldown");
+
+        // 3. Bloqueado quando fora do alcance do nivel 1 (> 2000 blocos)
+        BlockPos farRespawn = BlockPos.containing(helper.absoluteVec(new Vec3(2501.5, 1.0, 1.5)));
+        player.setRespawnPosition(level.dimension(), farRespawn, 0.0F, true, false);
+        player.giveExperiencePoints(500);
+        int xpBefore = HomewardCallHandler.getTotalExperiencePoints(player);
+
+        HomewardCallHandler.activateAbility(player);
+        helper.assertTrue(data.getInt(HomewardCallHandler.NBT_HOMEWARD_COOLDOWN) == 0, "Out-of-range Homeward Call should not start cooldown");
+        helper.assertTrue(HomewardCallHandler.getTotalExperiencePoints(player) == xpBefore, "Out-of-range Homeward Call should not consume XP");
+
+        helper.succeed();
+    }
+
+    public static void homewardCallTeleportsConsumesXpAndAppliesCooldown(GameTestHelper helper) {
+        ServerPlayer player = createTestPlayer(helper);
+        ServerLevel level = helper.getLevel();
+        setAttributeLevel(player, ModAttributes.HOMEWARD_CALL.get(), 1.0D);
+
+        Vec3 respawnVec = helper.absoluteVec(new Vec3(101.5, 1.0, 1.5));
+        BlockPos respawnPos = BlockPos.containing(respawnVec);
+        player.setRespawnPosition(level.dimension(), respawnPos, 0.0F, true, false);
+
+        player.giveExperiencePoints(100);
+        int xpBefore = HomewardCallHandler.getTotalExperiencePoints(player);
+        double startX = player.getX();
+
+        HomewardCallHandler.activateAbility(player);
+
+        int xpAfter = HomewardCallHandler.getTotalExperiencePoints(player);
+        helper.assertTrue(xpAfter < xpBefore, "Homeward Call should consume XP points on teleport");
+        helper.assertTrue(Math.abs(player.getX() - startX) > 50.0D, "Player should be teleported to respawn point");
+
+        CompoundTag data = Services.PLATFORM.getPersistentData(player);
+        int expectedCooldown = Config.HOMEWARD_CALL_COOLDOWN_SECONDS.get() * 20;
+        helper.assertTrue(data.getInt(HomewardCallHandler.NBT_HOMEWARD_COOLDOWN) == expectedCooldown, "Cooldown should be set after Homeward Call");
+
+        HomewardCallHandler.handlePlayerTick(player);
+        helper.assertTrue(data.getInt(HomewardCallHandler.NBT_HOMEWARD_COOLDOWN) == expectedCooldown - 1, "Cooldown should decrement by 1 per tick");
+
+        // Tentativa durante cooldown nao deve gastar XP novamente
+        HomewardCallHandler.activateAbility(player);
+        helper.assertTrue(HomewardCallHandler.getTotalExperiencePoints(player) == xpAfter, "Cooldown should block XP consumption");
+
         helper.succeed();
     }
 

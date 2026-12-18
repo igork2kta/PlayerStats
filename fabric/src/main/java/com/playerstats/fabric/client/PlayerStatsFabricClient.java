@@ -14,7 +14,7 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         KeyBindingHelper.registerKeyBinding(KeyMappings.OPEN_STATS_KEY);
         KeyBindingHelper.registerKeyBinding(KeyMappings.OPEN_ENTITY_STATS_KEY);
-        KeyBindingHelper.registerKeyBinding(KeyMappings.ACTIVATE_ICE_KEY);
+        KeyBindingHelper.registerKeyBinding(KeyMappings.ACTIVATE_ABILITY_MENU_KEY);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> KeyBindings.handleClientTick());
 
@@ -40,6 +40,12 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
                 (client, handler, buf, responseSender) -> {
                     SyncEntityUpgradesPacket pkt = SyncEntityUpgradesPacket.decode(buf);
                     client.execute(() -> PacketHandler.handleSyncEntityUpgrades(pkt));
+                });
+
+        ClientPlayNetworking.registerGlobalReceiver(PacketHandler.SYNC_HOMEWARD_CALL_STATUS,
+                (client, handler, buf, responseSender) -> {
+                    SyncHomewardCallStatusPacket pkt = SyncHomewardCallStatusPacket.decode(buf);
+                    client.execute(() -> PacketHandler.handleSyncHomewardCallStatus(pkt));
                 });
 
         ClientPlayNetworking.registerGlobalReceiver(PacketHandler.BOOSTS_SYNC,

@@ -87,6 +87,7 @@ public class PlayerStatsFabric implements ModInitializer {
                 for (ServerPlayer player : level.players()) {
                     AttributeBoostScrollItem.handlePlayerTick(player);
                     InfiniteIceHandler.handlePlayerTick(player);
+                    HomewardCallHandler.handlePlayerTick(player);
                 }
             }
         });
@@ -103,6 +104,12 @@ public class PlayerStatsFabric implements ModInitializer {
                 (server, player, handler, buf, responseSender) -> {
                     ActivateInfiniteIcePacket pkt = ActivateInfiniteIcePacket.decode(buf);
                     server.execute(() -> PacketHandler.handleActivateInfiniteIce(pkt, player));
+                });
+
+        ServerPlayNetworking.registerGlobalReceiver(PacketHandler.ACTIVATE_HOMEWARD_CALL,
+                (server, player, handler, buf, responseSender) -> {
+                    ActivateHomewardCallPacket pkt = ActivateHomewardCallPacket.decode(buf);
+                    server.execute(() -> PacketHandler.handleActivateHomewardCall(pkt, player));
                 });
 
         ServerPlayNetworking.registerGlobalReceiver(PacketHandler.MODIFY_ATTRIBUTE,

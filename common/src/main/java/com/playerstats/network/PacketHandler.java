@@ -3,6 +3,7 @@ package com.playerstats.network;
 import com.playerstats.PlayerStats;
 import com.playerstats.client.ClientAttributeCache;
 import com.playerstats.client.ClientBoostCache;
+import com.playerstats.event.HomewardCallHandler;
 import com.playerstats.event.InfiniteIceHandler;
 import com.playerstats.event.PlayerAttributePersistence;
 import com.playerstats.platform.Services;
@@ -23,6 +24,8 @@ public class PacketHandler {
     public static final ResourceLocation BOOSTS_SYNC = new ResourceLocation(PlayerStats.MODID, "boosts_sync");
     public static final ResourceLocation MODIFY_ATTRIBUTE = new ResourceLocation(PlayerStats.MODID, "modify_attribute");
     public static final ResourceLocation ACTIVATE_INFINITE_ICE = new ResourceLocation(PlayerStats.MODID, "activate_infinite_ice");
+    public static final ResourceLocation ACTIVATE_HOMEWARD_CALL = new ResourceLocation(PlayerStats.MODID, "activate_homeward_call");
+    public static final ResourceLocation SYNC_HOMEWARD_CALL_STATUS = new ResourceLocation(PlayerStats.MODID, "sync_homeward_call_status");
     public static final ResourceLocation SYNC_ABILITY_LEVEL = new ResourceLocation(PlayerStats.MODID, "sync_ability_level");
     public static final ResourceLocation REQUEST_ENTITY_UPGRADES = new ResourceLocation(PlayerStats.MODID, "request_entity_upgrades");
     public static final ResourceLocation SYNC_ENTITY_UPGRADES = new ResourceLocation(PlayerStats.MODID, "sync_entity_upgrades");
@@ -31,6 +34,12 @@ public class PacketHandler {
     public static void handleActivateInfiniteIce(ActivateInfiniteIcePacket msg, ServerPlayer player) {
         if (player != null) {
             InfiniteIceHandler.activateAbility(player);
+        }
+    }
+
+    public static void handleActivateHomewardCall(ActivateHomewardCallPacket msg, ServerPlayer player) {
+        if (player != null) {
+            HomewardCallHandler.activateAbility(player);
         }
     }
 
@@ -63,6 +72,9 @@ public class PacketHandler {
             var entity = player.level().getEntity(msg.getEntityId());
             if (entity instanceof LivingEntity living) {
                 PlayerAttributePersistence.syncEntityUpgrades(living, player);
+                if (living == player) {
+                    HomewardCallHandler.syncStatus(player);
+                }
             }
         }
     }
@@ -84,6 +96,23 @@ public class PacketHandler {
         } else if ("ability".equals(msg.getPointsType())) {
             ClientAttributeCache.setAbilityPoints(msg.getPoints());
         }
+    }
+
+    public static void handleSyncHomewardCallStatus(SyncHomewardCallStatusPacket msg) {
+        ClientAttributeCache.setHomewardCallStatus(
+                new ClientAttributeCache.HomewardCallStatus(
+                        msg.isInterdimensional(),
+                        msg.distance(),
+                        msg.cost(),
+                        msg.hasEnoughXp(),
+                        msg.inRange(),
+                        msg.maxRange(),
+                        msg.cooldownSeconds(),
+                        msg.iceActiveSeconds(),
+                        msg.iceCooldownSeconds(),
+                        System.currentTimeMillis()
+                )
+        );
     }
 
     public static void handleUpdateUpgradeCount(UpdateUpgradeCountPacket msg) {

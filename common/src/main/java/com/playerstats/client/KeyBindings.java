@@ -1,8 +1,6 @@
 package com.playerstats.client;
 
 import com.playerstats.items.ModItems;
-import com.playerstats.network.ActivateInfiniteIcePacket;
-import com.playerstats.network.PacketHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -33,8 +31,8 @@ public class KeyBindings {
             }
         }
 
-        if (KeyMappings.ACTIVATE_ICE_KEY.consumeClick()) {
-            PacketHandler.sendToServer(new ActivateInfiniteIcePacket());
+        if (KeyMappings.ACTIVATE_ABILITY_MENU_KEY.consumeClick()) {
+            Minecraft.getInstance().setScreen(new AbilityRadialScreen());
         }
 
         Minecraft mc = Minecraft.getInstance();

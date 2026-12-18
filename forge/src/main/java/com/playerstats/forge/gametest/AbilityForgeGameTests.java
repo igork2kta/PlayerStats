@@ -65,4 +65,19 @@ public class AbilityForgeGameTests {
     public static void uniqueAbilitiesValidationAndToggle(GameTestHelper helper) {
         AbilityGameTests.uniqueAbilitiesValidationAndToggle(helper);
     }
+
+    @GameTest(template = "empty")
+    public static void homewardCallCostAndLevelCalculations(GameTestHelper helper) {
+        AbilityGameTests.homewardCallCostAndLevelCalculations(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void homewardCallBlockedWhenLockedNoXpOrOutOfRange(GameTestHelper helper) {
+        AbilityGameTests.homewardCallBlockedWhenLockedNoXpOrOutOfRange(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void homewardCallTeleportsConsumesXpAndAppliesCooldown(GameTestHelper helper) {
+        AbilityGameTests.homewardCallTeleportsConsumesXpAndAppliesCooldown(helper);
+    }
 }

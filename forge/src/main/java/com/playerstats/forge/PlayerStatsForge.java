@@ -97,7 +97,7 @@ public class PlayerStatsForge {
     private void registerBindings(RegisterKeyMappingsEvent event) {
         event.register(KeyMappings.OPEN_STATS_KEY);
         event.register(KeyMappings.OPEN_ENTITY_STATS_KEY);
-        event.register(KeyMappings.ACTIVATE_ICE_KEY);
+        event.register(KeyMappings.ACTIVATE_ABILITY_MENU_KEY);
     }
 
     private void onClientTick(TickEvent.ClientTickEvent event) {

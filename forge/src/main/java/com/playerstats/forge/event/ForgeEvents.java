@@ -79,6 +79,7 @@ public class ForgeEvents {
         if (event.phase == TickEvent.Phase.END) {
             InfiniteIceHandler.handlePlayerTick(event.player);
             AttributeBoostScrollItem.handlePlayerTick(event.player);
+            HomewardCallHandler.handlePlayerTick(event.player);
         }
     }
 

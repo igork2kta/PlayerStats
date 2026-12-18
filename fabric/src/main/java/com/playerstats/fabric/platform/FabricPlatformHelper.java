@@ -46,6 +46,9 @@ public class FabricPlatformHelper implements IPlatformHelper {
         if (packet instanceof ActivateInfiniteIcePacket p) {
             id = PacketHandler.ACTIVATE_INFINITE_ICE;
             ActivateInfiniteIcePacket.encode(p, buf);
+        } else if (packet instanceof ActivateHomewardCallPacket p) {
+            id = PacketHandler.ACTIVATE_HOMEWARD_CALL;
+            ActivateHomewardCallPacket.encode(p, buf);
         } else if (packet instanceof ModifyAttributePacket p) {
             id = PacketHandler.MODIFY_ATTRIBUTE;
             ModifyAttributePacket.encode(p, buf);
@@ -80,6 +83,9 @@ public class FabricPlatformHelper implements IPlatformHelper {
         } else if (packet instanceof SyncEntityUpgradesPacket p) {
             id = PacketHandler.SYNC_ENTITY_UPGRADES;
             SyncEntityUpgradesPacket.encode(p, buf);
+        } else if (packet instanceof SyncHomewardCallStatusPacket p) {
+            id = PacketHandler.SYNC_HOMEWARD_CALL_STATUS;
+            SyncHomewardCallStatusPacket.encode(p, buf);
         } else if (packet instanceof BoostsSyncPacket p) {
             id = PacketHandler.BOOSTS_SYNC;
             BoostsSyncPacket.encode(p, buf);
