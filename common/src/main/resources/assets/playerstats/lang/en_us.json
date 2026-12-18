@@ -51,6 +51,8 @@
 
   "playerstats.configuration.debug_mode": "Debug Mode",
   "playerstats.configuration.debug_mode.tooltip": "Activate debug mode for detailed developer logs in the console.",
+  "playerstats.configuration.config_version": "Config Version",
+  "playerstats.configuration.config_version.tooltip": "Internal config version used for automatic migrations. Do not edit manually.",
   "playerstats.configuration.reset_on_death": "Reset on Death",
   "playerstats.configuration.reset_on_death.tooltip": "If enabled, all player attributes and upgrades are reset upon death.",
   "playerstats.configuration.high_health_amount": "High Health Threshold",

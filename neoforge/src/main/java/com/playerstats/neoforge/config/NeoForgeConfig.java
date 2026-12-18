@@ -12,7 +12,10 @@ public class NeoForgeConfig implements Config.IConfigValues {
     public static final ModConfigSpec COMMON;
     public static final ModConfigSpec SERVER;
 
+    private static final int CURRENT_CONFIG_VERSION = 1;
+
     public static final ModConfigSpec.BooleanValue DEBUG_MODE;
+    public static final ModConfigSpec.IntValue CONFIG_VERSION;
     public static final ModConfigSpec.BooleanValue RESET_ON_DEATH;
     public static final ModConfigSpec.ConfigValue<Integer> HIGH_HEALTH;
 
@@ -53,6 +56,7 @@ public class NeoForgeConfig implements Config.IConfigValues {
 
         ModConfigSpec.Builder serverBuilder = new ModConfigSpec.Builder();
         serverBuilder.comment("General configuration options").translation("playerstats.configuration.geral").push("geral");
+        CONFIG_VERSION = serverBuilder.comment("Internal config version for automatic migrations (do not edit)").translation("playerstats.configuration.config_version").defineInRange("configVersion", 0, 0, Integer.MAX_VALUE);
         RESET_ON_DEATH = serverBuilder.comment("Reset attributes on death").translation("playerstats.configuration.reset_on_death").define("resetOnDeath", false);
         HIGH_HEALTH = serverBuilder.comment("Amount of health considered high").translation("playerstats.configuration.high_health_amount").define("highHealthAmount", 50);
         serverBuilder.pop();
@@ -71,7 +75,7 @@ public class NeoForgeConfig implements Config.IConfigValues {
         CUSTOM_ATTRIBUTE_INCREMENT = serverBuilder.comment("Custom attribute increment (id=increment)").translation("playerstats.configuration.custom_attribute_increment")
                 .defineListAllowEmpty("customAttributeIncrement", List.of(), () -> "attribute.name.generic.max_health=2.0", o -> o instanceof String && ((String) o).contains("="));
         IGNORED_ATTRIBUTES = serverBuilder.comment("List of attribute names to ignore").translation("playerstats.configuration.ignored_attributes")
-                .defineListAllowEmpty("ignoredAttributes", List.of(), () -> "attribute.name.generic.armor", o -> o instanceof String);
+                .defineListAllowEmpty("ignoredAttributes", AttributeUtils.IGNORED_ATTRIBUTES, () -> "attribute.name.generic.armor", o -> o instanceof String);
         serverBuilder.pop();
 
         serverBuilder.comment("Experience costs for upgrading attributes, abilities, and resetting").translation("playerstats.configuration.experience").push("experience");
@@ -100,6 +104,19 @@ public class NeoForgeConfig implements Config.IConfigValues {
     public static void reload() {
         if (!SERVER.isLoaded()) return;
 
+        if (CONFIG_VERSION.get() < CURRENT_CONFIG_VERSION) {
+            Set<String> merged = new LinkedHashSet<>(AttributeUtils.IGNORED_ATTRIBUTES);
+            for (String entry : IGNORED_ATTRIBUTES.get()) {
+                String trimmed = entry.trim();
+                if (!trimmed.isEmpty()) {
+                    merged.add(trimmed);
+                }
+            }
+            IGNORED_ATTRIBUTES.set(new ArrayList<>(merged));
+            CONFIG_VERSION.set(CURRENT_CONFIG_VERSION);
+            SERVER.save();
+        }
+
         cachedCustomMobChances.clear();
         cachedCustomAttributeIncrement.clear();
         cachedIgnoredAttributes.clear();
@@ -126,8 +143,12 @@ public class NeoForgeConfig implements Config.IConfigValues {
             }
         }
 
-        cachedIgnoredAttributes.addAll(AttributeUtils.IGNORED_ATTRIBUTES);
-        cachedIgnoredAttributes.addAll(IGNORED_ATTRIBUTES.get().stream().map(String::trim).toList());
+        for (String line : IGNORED_ATTRIBUTES.get()) {
+            String trimmed = line.trim();
+            if (!trimmed.isEmpty()) {
+                cachedIgnoredAttributes.add(trimmed);
+            }
+        }
     }
 
     @Override public boolean isDebugMode() { return DEBUG_MODE.get(); }
@@ -151,5 +172,5 @@ public class NeoForgeConfig implements Config.IConfigValues {
     @Override public int getHomewardCallCooldownSeconds() { return HOMEWARD_CALL_COOLDOWN_SECONDS.get(); }
     @Override public Map<String, Double> getCustomMobChances() { return cachedCustomMobChances; }
     @Override public Map<String, Double> getCustomAttributeIncrement() { return cachedCustomAttributeIncrement; }
-    @Override public Set<String> getIgnoredAttributes() { return cachedIgnoredAttributes.isEmpty() ? new HashSet<>(AttributeUtils.IGNORED_ATTRIBUTES) : cachedIgnoredAttributes; }
+    @Override public Set<String> getIgnoredAttributes() { return !SERVER.isLoaded() ? new HashSet<>(AttributeUtils.IGNORED_ATTRIBUTES) : cachedIgnoredAttributes; }
 }
