@@ -498,10 +498,72 @@ public class StatsScreen extends Screen {
                         int extraMinutes = displayLvl * 5; // 5, 10, 15 minutos
                         int totalMinutes = 5 + extraMinutes; // 10, 15, 20 minutos
                         tooltip.add(Component.translatable("gui.playerstats.ability.item_retention_desc", extraMinutes, totalMinutes, displayLvl, maxLvl));
+                    } else if (descId.contains("homeward_call")) {
+                        int displayLvl = Math.max(Math.max(1, currentVal), cachedLvl);
+                        Component rangeComp = switch (displayLvl) {
+                            case 1 -> Component.translatable("gui.playerstats.ability.homeward_call_range_blocks", 2000);
+                            case 2 -> Component.translatable("gui.playerstats.ability.homeward_call_range_blocks", 10000);
+                            case 3 -> Component.translatable("gui.playerstats.ability.homeward_call_range_blocks", 50000);
+                            case 4 -> Component.translatable("gui.playerstats.ability.homeward_call_range_infinite");
+                            default -> Component.translatable("gui.playerstats.ability.homeward_call_range_dimensions");
+                        };
+                        tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_desc", rangeComp, displayLvl, maxLvl));
+
+                        ClientAttributeCache.HomewardCallStatus status = ClientAttributeCache.getHomewardCallStatus();
+                        if (status != null) {
+                            int costColor = status.hasEnoughXp() ? 0xFF55FF55 : 0xFFFF5555;
+                            if (status.isInterdimensional()) {
+                                tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_live_cost_levels", status.cost())
+                                        .withStyle(s -> s.withColor(costColor)));
+                                if (isAcquired && !status.inRange()) {
+                                    tooltip.add(Component.translatable("gui.playerstats.homeward_call_dimension_locked")
+                                            .withStyle(s -> s.withColor(0xFFFF5555)));
+                                }
+                            } else {
+                                int approxLevels = com.playerstats.event.HomewardCallHandler.getApproximateLevels(status.cost());
+                                tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_live_cost_points", status.cost(), approxLevels, status.distance())
+                                        .withStyle(s -> s.withColor(costColor)));
+                                if (isAcquired && !status.inRange() && status.maxRange() > 0) {
+                                    tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_live_out_of_range", status.maxRange())
+                                            .withStyle(s -> s.withColor(0xFFFF5555)));
+                                }
+                            }
+
+                            int remainingCooldown = status.getRemainingCooldownSeconds();
+                            if (remainingCooldown > 0) {
+                                String remText = remainingCooldown >= 60
+                                        ? String.format(Locale.ROOT, "%dm %02ds", remainingCooldown / 60, remainingCooldown % 60)
+                                        : remainingCooldown + "s";
+                                tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_cooldown_active", remText)
+                                        .withStyle(s -> s.withColor(0xFFFFAA00)));
+                            } else {
+                                tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_cooldown_ready")
+                                        .withStyle(s -> s.withColor(0xFF55FF55)));
+                            }
+                        } else {
+                            int xpPer10 = Config.HOMEWARD_CALL_XP_PER_10_BLOCKS.get();
+                            int levelCost = Config.HOMEWARD_CALL_INTERDIMENSIONAL_LEVEL_COST.get();
+                            int cooldownSeconds = Config.HOMEWARD_CALL_COOLDOWN_SECONDS.get();
+                            String cooldownText = cooldownSeconds >= 60
+                                    ? String.format(Locale.ROOT, "%dm %02ds", cooldownSeconds / 60, cooldownSeconds % 60)
+                                    : cooldownSeconds + "s";
+
+                            tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_cost_tooltip", xpPer10, levelCost)
+                                    .withStyle(s -> s.withColor(0xFFFFDD55)));
+                            tooltip.add(Component.translatable("gui.playerstats.ability.homeward_call_cooldown_tooltip", cooldownText)
+                                    .withStyle(s -> s.withColor(0xFFAAAAAA)));
+                        }
                     } else {
                         String shortKey = descId.replace("attribute.playerstats.", "");
                         String descKey = "gui.playerstats.ability." + shortKey + "_desc";
                         tooltip.add(Component.translatable(descKey).withStyle(s -> s.withColor(0xDDDDDD)));
+                    }
+
+                    if (descId.contains("infinite_ice") || descId.contains("homeward_call")) {
+                        Component keyName = KeyMappings.ACTIVATE_ABILITY_MENU_KEY.getTranslatedKeyMessage().copy()
+                                .withStyle(ChatFormatting.AQUA);
+                        tooltip.add(Component.translatable("gui.playerstats.ability_radial_hint", keyName)
+                                .withStyle(s -> s.withItalic(true).withColor(0xFFAAAAAA)));
                     }
 
                     if (isAcquired && canToggleAbility(descId)) {

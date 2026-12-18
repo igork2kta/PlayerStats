@@ -14,6 +14,38 @@ public class ClientAttributeCache {
     private static final java.util.Map<Integer, Integer> entityUpgradeCounts = new java.util.HashMap<>();
     private static final java.util.Map<Integer, java.util.Map<String, Integer>> entityUpgrades = new java.util.HashMap<>();
     private static final java.util.Map<Integer, java.util.Set<String>> entityDisabledAttributes = new java.util.HashMap<>();
+    private static HomewardCallStatus homewardCallStatus = null;
+
+    public record HomewardCallStatus(
+            boolean isInterdimensional,
+            int distance,
+            int cost,
+            boolean hasEnoughXp,
+            boolean inRange,
+            int maxRange,
+            int cooldownSeconds,
+            int iceActiveSeconds,
+            int iceCooldownSeconds,
+            long syncedAtMillis
+    ) {
+        public int getRemainingCooldownSeconds() {
+            if (cooldownSeconds <= 0) return 0;
+            long elapsedSeconds = (System.currentTimeMillis() - syncedAtMillis) / 1000L;
+            return (int) Math.max(0L, cooldownSeconds - elapsedSeconds);
+        }
+
+        public int getRemainingIceActiveSeconds() {
+            if (iceActiveSeconds <= 0) return 0;
+            long elapsedSeconds = (System.currentTimeMillis() - syncedAtMillis) / 1000L;
+            return (int) Math.max(0L, iceActiveSeconds - elapsedSeconds);
+        }
+
+        public int getRemainingIceCooldownSeconds() {
+            if (iceCooldownSeconds <= 0) return 0;
+            long elapsedSeconds = (System.currentTimeMillis() - syncedAtMillis) / 1000L;
+            return (int) Math.max(0L, iceCooldownSeconds - elapsedSeconds);
+        }
+    }
 
     public static void clean() {
         pointsInitialized = false;
@@ -27,6 +59,15 @@ public class ClientAttributeCache {
         entityUpgradeCounts.clear();
         entityUpgrades.clear();
         entityDisabledAttributes.clear();
+        homewardCallStatus = null;
+    }
+
+    public static void setHomewardCallStatus(HomewardCallStatus status) {
+        homewardCallStatus = status;
+    }
+
+    public static HomewardCallStatus getHomewardCallStatus() {
+        return homewardCallStatus;
     }
 
     public static void setEntityUpgrades(int entityId, int upgradeCount, java.util.Map<String, Integer> upgrades, java.util.Set<String> disabled) {

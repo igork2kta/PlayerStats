@@ -66,6 +66,9 @@ public class PacketHandler {
                 }
             }
             PlayerAttributePersistence.syncEntityUpgrades(living, player);
+            if (living == player) {
+                com.playerstats.event.HomewardCallHandler.syncStatus(player);
+            }
         }
     }
 
@@ -81,6 +84,10 @@ public class PacketHandler {
         com.playerstats.event.InfiniteIceHandler.activateAbility(player);
     }
 
+    public static void handleActivateHomewardCall(ActivateHomewardCallPacket msg, ServerPlayer player) {
+        com.playerstats.event.HomewardCallHandler.activateAbility(player);
+    }
+
     // Handlers Client-Side
     public static void handleUpdatePoints(UpdatePointsPacket msg) {
         if ("attribute".equals(msg.pointsType())) {
@@ -88,6 +95,23 @@ public class PacketHandler {
         } else if ("ability".equals(msg.pointsType())) {
             com.playerstats.client.ClientAttributeCache.setAbilityPoints(msg.points());
         }
+    }
+
+    public static void handleSyncHomewardCallStatus(SyncHomewardCallStatusPacket msg) {
+        com.playerstats.client.ClientAttributeCache.setHomewardCallStatus(
+                new com.playerstats.client.ClientAttributeCache.HomewardCallStatus(
+                        msg.isInterdimensional(),
+                        msg.distance(),
+                        msg.cost(),
+                        msg.hasEnoughXp(),
+                        msg.inRange(),
+                        msg.maxRange(),
+                        msg.cooldownSeconds(),
+                        msg.iceActiveSeconds(),
+                        msg.iceCooldownSeconds(),
+                        System.currentTimeMillis()
+                )
+        );
     }
 
     public static void handleUpdateUpgradeCount(UpdateUpgradeCountPacket packet) {

@@ -38,6 +38,9 @@ public class AbilityNeoForgeGameTests {
         registerTestFunction("rebirth_drops_soul_fragment", AbilityGameTests::rebirthDropsSoulFragment);
         registerTestFunction("frost_walker_freezes_water_under_horse", AbilityGameTests::frostWalkerFreezesWaterUnderHorse);
         registerTestFunction("unique_abilities_validation_and_toggle", AbilityGameTests::uniqueAbilitiesValidationAndToggle);
+        registerTestFunction("homeward_call_cost_and_level_calculations", AbilityGameTests::homewardCallCostAndLevelCalculations);
+        registerTestFunction("homeward_call_blocked_when_locked_no_xp_or_out_of_range", AbilityGameTests::homewardCallBlockedWhenLockedNoXpOrOutOfRange);
+        registerTestFunction("homeward_call_teleports_consumes_xp_and_applies_cooldown", AbilityGameTests::homewardCallTeleportsConsumesXpAndAppliesCooldown);
     }
 
     private static void registerTestFunction(String name, Consumer<GameTestHelper> fn) {

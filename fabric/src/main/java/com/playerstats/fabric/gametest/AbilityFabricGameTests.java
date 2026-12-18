@@ -60,4 +60,19 @@ public class AbilityFabricGameTests {
     public void uniqueAbilitiesValidationAndToggle(GameTestHelper helper) {
         AbilityGameTests.uniqueAbilitiesValidationAndToggle(helper);
     }
+
+    @GameTest
+    public void homewardCallCostAndLevelCalculations(GameTestHelper helper) {
+        AbilityGameTests.homewardCallCostAndLevelCalculations(helper);
+    }
+
+    @GameTest
+    public void homewardCallBlockedWhenLockedNoXpOrOutOfRange(GameTestHelper helper) {
+        AbilityGameTests.homewardCallBlockedWhenLockedNoXpOrOutOfRange(helper);
+    }
+
+    @GameTest
+    public void homewardCallTeleportsConsumesXpAndAppliesCooldown(GameTestHelper helper) {
+        AbilityGameTests.homewardCallTeleportsConsumesXpAndAppliesCooldown(helper);
+    }
 }

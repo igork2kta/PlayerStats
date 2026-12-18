@@ -122,6 +122,16 @@ public class PlayerStatsNeoForge {
                 })
         );
 
+        registrar.playToServer(
+                ActivateHomewardCallPacket.TYPE,
+                ActivateHomewardCallPacket.CODEC,
+                (pkt, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) {
+                        PacketHandler.handleActivateHomewardCall(pkt, player);
+                    }
+                })
+        );
+
         // Servidor -> Cliente
         registrar.playToClient(
                 UpdatePointsPacket.TYPE,
@@ -152,6 +162,12 @@ public class PlayerStatsNeoForge {
                 BoostsSyncPacket.CODEC,
                 (pkt, ctx) -> ctx.enqueueWork(() -> PacketHandler.handleBoostsSync(pkt))
         );
+
+        registrar.playToClient(
+                SyncHomewardCallStatusPacket.TYPE,
+                SyncHomewardCallStatusPacket.CODEC,
+                (pkt, ctx) -> ctx.enqueueWork(() -> PacketHandler.handleSyncHomewardCallStatus(pkt))
+        );
     }
 
     private void onConfigReload(ModConfigEvent event) {
@@ -176,7 +192,7 @@ public class PlayerStatsNeoForge {
         event.registerCategory(KeyMappings.CATEGORY);
         event.register(KeyMappings.OPEN_STATS_KEY);
         event.register(KeyMappings.OPEN_ENTITY_STATS_KEY);
-        event.register(KeyMappings.ACTIVATE_ICE_KEY);
+        event.register(KeyMappings.ACTIVATE_ABILITY_MENU_KEY);
     }
 
     @SubscribeEvent

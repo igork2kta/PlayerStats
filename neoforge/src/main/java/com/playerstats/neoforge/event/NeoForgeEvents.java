@@ -56,6 +56,7 @@ public class NeoForgeEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         AttributeBoostScrollItem.handlePlayerTick(event.getEntity());
         InfiniteIceHandler.handlePlayerTick(event.getEntity());
+        HomewardCallHandler.handlePlayerTick(event.getEntity());
     }
 
     @SubscribeEvent

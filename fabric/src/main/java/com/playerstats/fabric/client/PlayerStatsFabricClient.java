@@ -15,7 +15,7 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
         // Registra atalhos de teclado
         KeyMappingHelper.registerKeyMapping(KeyMappings.OPEN_STATS_KEY);
         KeyMappingHelper.registerKeyMapping(KeyMappings.OPEN_ENTITY_STATS_KEY);
-        KeyMappingHelper.registerKeyMapping(KeyMappings.ACTIVATE_ICE_KEY);
+        KeyMappingHelper.registerKeyMapping(KeyMappings.ACTIVATE_ABILITY_MENU_KEY);
 
         // Client Tick para checar pressionamento das teclas
         ClientTickEvents.END_CLIENT_TICK.register(client -> KeyBindings.handleClientTick());
@@ -35,5 +35,8 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(BoostsSyncPacket.TYPE,
                 (pkt, context) -> context.client().execute(() -> PacketHandler.handleBoostsSync(pkt)));
+
+        ClientPlayNetworking.registerGlobalReceiver(SyncHomewardCallStatusPacket.TYPE,
+                (pkt, context) -> context.client().execute(() -> PacketHandler.handleSyncHomewardCallStatus(pkt)));
     }
 }

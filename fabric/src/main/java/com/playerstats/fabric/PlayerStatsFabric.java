@@ -98,6 +98,7 @@ public class PlayerStatsFabric implements ModInitializer {
                 for (ServerPlayer player : level.players()) {
                     AttributeBoostScrollItem.handlePlayerTick(player);
                     InfiniteIceHandler.handlePlayerTick(player);
+                    HomewardCallHandler.handlePlayerTick(player);
                 }
             }
         });
@@ -115,6 +116,7 @@ public class PlayerStatsFabric implements ModInitializer {
         PayloadTypeRegistry.serverboundPlay().register(RequestEntityUpgradesPacket.TYPE, RequestEntityUpgradesPacket.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ResetAttributesPacket.TYPE, ResetAttributesPacket.CODEC);
         PayloadTypeRegistry.serverboundPlay().register(ActivateInfiniteIcePacket.TYPE, ActivateInfiniteIcePacket.CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(ActivateHomewardCallPacket.TYPE, ActivateHomewardCallPacket.CODEC);
 
         // S2C
         PayloadTypeRegistry.clientboundPlay().register(UpdatePointsPacket.TYPE, UpdatePointsPacket.CODEC);
@@ -122,6 +124,7 @@ public class PlayerStatsFabric implements ModInitializer {
         PayloadTypeRegistry.clientboundPlay().register(SyncAbilityLevelPacket.TYPE, SyncAbilityLevelPacket.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(SyncEntityUpgradesPacket.TYPE, SyncEntityUpgradesPacket.CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BoostsSyncPacket.TYPE, BoostsSyncPacket.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(SyncHomewardCallStatusPacket.TYPE, SyncHomewardCallStatusPacket.CODEC);
     }
 
     private void registerServerReceivers() {
@@ -136,5 +139,8 @@ public class PlayerStatsFabric implements ModInitializer {
 
         ServerPlayNetworking.registerGlobalReceiver(ActivateInfiniteIcePacket.TYPE,
                 (pkt, context) -> context.server().execute(() -> PacketHandler.handleActivateInfiniteIce(pkt, context.player())));
+
+        ServerPlayNetworking.registerGlobalReceiver(ActivateHomewardCallPacket.TYPE,
+                (pkt, context) -> context.server().execute(() -> PacketHandler.handleActivateHomewardCall(pkt, context.player())));
     }
 }

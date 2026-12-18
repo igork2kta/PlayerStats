@@ -1,6 +1,5 @@
 package com.playerstats.client;
 
-import com.playerstats.network.ActivateInfiniteIcePacket;
 import com.playerstats.network.PacketHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,8 +28,8 @@ public class KeyBindings {
             }
         }
 
-        if (KeyMappings.ACTIVATE_ICE_KEY.consumeClick()) {
-            PacketHandler.sendToServer(new ActivateInfiniteIcePacket());
+        if (KeyMappings.ACTIVATE_ABILITY_MENU_KEY.consumeClick()) {
+            Minecraft.getInstance().setScreen(new AbilityRadialScreen());
         }
 
         // Ritmo acelerado de colocação: se estiver segurando Infinite Ice e segurando o botão direito

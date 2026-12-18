@@ -36,6 +36,10 @@ public class NeoForgeConfig implements Config.IConfigValues {
     public static final ModConfigSpec.IntValue BOOST_DURATION_MIN_MINUTES;
     public static final ModConfigSpec.IntValue BOOST_DURATION_MAX_MINUTES;
 
+    public static final ModConfigSpec.IntValue HOMEWARD_CALL_XP_PER_10_BLOCKS;
+    public static final ModConfigSpec.IntValue HOMEWARD_CALL_INTERDIMENSIONAL_LEVEL_COST;
+    public static final ModConfigSpec.IntValue HOMEWARD_CALL_COOLDOWN_SECONDS;
+
     private static final Map<String, Double> cachedCustomMobChances = new HashMap<>();
     private static final Map<String, Double> cachedCustomAttributeIncrement = new HashMap<>();
     private static final Set<String> cachedIgnoredAttributes = new HashSet<>();
@@ -82,6 +86,12 @@ public class NeoForgeConfig implements Config.IConfigValues {
         BOOST_AMOUNT_MAX_MULTIPLIER = serverBuilder.comment("Maximum multiplier for attribute boost").translation("playerstats.configuration.boost_amount_max_multiplier").defineInRange("boostAmountMaxMultiplier", 3, 1, 10);
         BOOST_DURATION_MIN_MINUTES = serverBuilder.comment("Minimum duration of boost in minutes").translation("playerstats.configuration.boost_duration_min_minutes").defineInRange("boostDurationMinMinutes", 10, 1, 240);
         BOOST_DURATION_MAX_MINUTES = serverBuilder.comment("Maximum duration of boost in minutes").translation("playerstats.configuration.boost_duration_max_minutes").defineInRange("boostDurationMaxMinutes", 30, 1, 240);
+        serverBuilder.pop();
+
+        serverBuilder.comment("Configure Homeward Call ability XP costs and cooldown").translation("playerstats.configuration.homeward_call").push("homeward_call");
+        HOMEWARD_CALL_XP_PER_10_BLOCKS = serverBuilder.comment("XP points charged per 10 blocks of distance").translation("playerstats.configuration.homeward_call_xp_per_10_blocks").defineInRange("homewardCallXpPer10Blocks", 1, 0, 100);
+        HOMEWARD_CALL_INTERDIMENSIONAL_LEVEL_COST = serverBuilder.comment("Fixed XP level cost when returning from Nether or The End").translation("playerstats.configuration.homeward_call_interdimensional_level_cost").defineInRange("homewardCallInterdimensionalLevelCost", 25, 0, 100);
+        HOMEWARD_CALL_COOLDOWN_SECONDS = serverBuilder.comment("Cooldown in seconds (1200 = 1 Minecraft day)").translation("playerstats.configuration.homeward_call_cooldown_seconds").defineInRange("homewardCallCooldownSeconds", 1200, 0, 86400);
         serverBuilder.pop();
 
         SERVER = serverBuilder.build();
@@ -132,6 +142,9 @@ public class NeoForgeConfig implements Config.IConfigValues {
     @Override public int getBoostAmountMaxMultiplier() { return BOOST_AMOUNT_MAX_MULTIPLIER.get(); }
     @Override public int getBoostDurationMinMinutes() { return BOOST_DURATION_MIN_MINUTES.get(); }
     @Override public int getBoostDurationMaxMinutes() { return BOOST_DURATION_MAX_MINUTES.get(); }
+    @Override public int getHomewardCallXpPer10Blocks() { return HOMEWARD_CALL_XP_PER_10_BLOCKS.get(); }
+    @Override public int getHomewardCallInterdimensionalLevelCost() { return HOMEWARD_CALL_INTERDIMENSIONAL_LEVEL_COST.get(); }
+    @Override public int getHomewardCallCooldownSeconds() { return HOMEWARD_CALL_COOLDOWN_SECONDS.get(); }
     @Override public Map<String, Double> getCustomMobChances() { return cachedCustomMobChances; }
     @Override public Map<String, Double> getCustomAttributeIncrement() { return cachedCustomAttributeIncrement; }
     @Override public Set<String> getIgnoredAttributes() { return cachedIgnoredAttributes; }
