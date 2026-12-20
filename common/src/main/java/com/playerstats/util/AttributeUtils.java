@@ -42,26 +42,6 @@ public class AttributeUtils {
         return calculateIncrement(attr, base);
     }
 
-    public static double getIncrement(LivingEntity entity, Attribute attr) {
-        AttributeInstance instance = entity != null ? getAttributeInstance(entity, attr) : null;
-        return instance != null ? getIncrement(instance) : getIncrement(attr);
-    }
-
-    public static double getIncrement(String descriptionId) {
-        if (descriptionId == null) return 0.1;
-
-        if (Config.getCachedCustomAttributeIncrement().containsKey(descriptionId)) {
-            return Config.getCachedCustomAttributeIncrement().get(descriptionId);
-        }
-
-        Attribute attr = getAttributeFromDescriptionId(descriptionId);
-        if (attr != null) {
-            return getIncrement(attr);
-        }
-
-        return 0.1;
-    }
-
     private static double calculateIncrement(Attribute attr, double base) {
         if (attr == null) return 0.1;
         String descriptionId = attr.getDescriptionId();
@@ -99,30 +79,10 @@ public class AttributeUtils {
         return isReduction ? -0.1 : 0.1;
     }
 
-    public static Attribute getAttributeFromDescriptionId(String descriptionId) {
-        if (descriptionId == null) return null;
-        for (Attribute attr : BuiltInRegistries.ATTRIBUTE) {
-            if (descriptionId.equals(attr.getDescriptionId())) {
-                return attr;
-            }
-        }
-        return null;
-    }
-
     public static Double getAttributeLimit(AttributeInstance instance) {
         if (instance == null) return null;
         Attribute attr = instance.getAttribute().value();
         return getAttributeLimit(attr, getIncrement(instance));
-    }
-
-    public static Double getAttributeLimit(Attribute attr) {
-        if (attr == null) return null;
-        return getAttributeLimit(attr, getIncrement(attr));
-    }
-
-    public static Double getAttributeLimit(LivingEntity entity, Attribute attr) {
-        AttributeInstance instance = entity != null ? getAttributeInstance(entity, attr) : null;
-        return instance != null ? getAttributeLimit(instance) : getAttributeLimit(attr);
     }
 
     private static Double getAttributeLimit(Attribute attr, double increment) {
@@ -167,14 +127,6 @@ public class AttributeUtils {
         return false;
     }
 
-    public static boolean isMaxed(LivingEntity entity, Attribute attr, AttributeInstance instance) {
-        return isMaxed(instance);
-    }
-
-    public static boolean isMaxed(Attribute attr, AttributeInstance instance) {
-        return isMaxed(instance);
-    }
-
     /**
      * Incrementos padrão de atributos por modId, adicionados ao {@code customAttributeIncrement}
      * quando o respectivo mod estiver instalado.
@@ -206,7 +158,6 @@ public class AttributeUtils {
 
     public static final List<String> IGNORED_ATTRIBUTES = List.of(
             "attribute.name.generic.armor",
-            "attribute.name.forge.name_tag_distance",
             "attribute.name.generic.gravity",
             "attribute.name.generic.step_height",
             "attribute.name.generic.armor_toughness",
@@ -308,14 +259,6 @@ public class AttributeUtils {
         Holder<Attribute> holder = optionalHolder.get();
 
         return entity.getAttribute(holder);
-    }
-
-    public static Attribute getAttributeFromId(String attributeId) {
-        ResourceLocation id = ResourceLocation.tryParse(attributeId);
-        if (id == null) {
-            return null;
-        }
-        return BuiltInRegistries.ATTRIBUTE.get(id);
     }
 
     public static List<AttributeInstance> getCustomAttributes(LivingEntity entity, String searchText){

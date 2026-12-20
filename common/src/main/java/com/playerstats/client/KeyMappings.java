@@ -4,8 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import org.lwjgl.glfw.GLFW;
 
-import java.util.function.Supplier;
-
 public class KeyMappings {
 
     public static final KeyMapping OPEN_STATS_KEY = new KeyMapping(

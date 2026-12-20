@@ -26,7 +26,6 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 public class StatsScreen extends Screen {
 
@@ -53,7 +52,7 @@ public class StatsScreen extends Screen {
     private EditBox searchBox;
     private String searchText = "";
 
-    //Entidade que ser alterada
+    //Entidade que será alterada
     private LivingEntity entity;
     //Player de onde serão subtraídos XP e pontos
     private Player player;
@@ -382,7 +381,7 @@ public class StatsScreen extends Screen {
 
 
     private int getCachedAbilityLevel(String descId) {
-        return entity != null ? ClientAttributeCache.getAbilityLevel(entity.getId(), descId) : ClientAttributeCache.getAbilityLevel(descId);
+        return entity != null ? ClientAttributeCache.getAbilityLevel(entity.getId(), descId) : 0;
     }
 
     private boolean isAbilityAcquired(AttributeInstance instance) {
