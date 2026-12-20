@@ -596,7 +596,7 @@ public class StatsScreen extends Screen {
 
 
     private int getCachedAbilityLevel(String descId) {
-        return (entity != null && player != null && entity.getId() == player.getId()) ? ClientAttributeCache.getAbilityLevel(descId) : 0;
+        return (entity != null && player != null && entity.getId() == player.getId()) ? ClientAttributeCache.getAbilityLevel(entity.getId(), descId) : 0;
     }
 
     private boolean isAbilityDisabledClient(String descId) {

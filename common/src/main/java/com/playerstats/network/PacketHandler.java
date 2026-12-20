@@ -133,8 +133,6 @@ public class PacketHandler {
 
         if (entityId != -1) {
             com.playerstats.client.ClientAttributeCache.setAbilityLevel(entityId, packet.attributeId(), packet.level());
-        } else {
-            com.playerstats.client.ClientAttributeCache.setAbilityLevel(packet.attributeId(), packet.level());
         }
 
         LivingEntity living = null;
