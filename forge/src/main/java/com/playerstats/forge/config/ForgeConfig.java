@@ -88,7 +88,7 @@ public class ForgeConfig implements Config.IConfigValues {
         serverBuilder.comment("Attribute increments and exclusions").translation("playerstats.configuration.attributes").push("attributes");
         CUSTOM_ATTRIBUTE_INCREMENT = serverBuilder.comment("Custom increment values per upgrade in format: attribute_description_id=increment")
                 .translation("playerstats.configuration.custom_attribute_increment")
-                .defineList("customAttributeIncrement", List.of(), o -> o instanceof String s && s.contains("="));
+                .defineList("customAttributeIncrement", AttributeUtils.getDefaultCustomAttributeIncrements(), o -> o instanceof String s && s.contains("="));
         IGNORED_ATTRIBUTES = serverBuilder.comment("Attributes that should not appear in the stats screen")
                 .translation("playerstats.configuration.ignored_attributes")
                 .defineList("ignoredAttributes", new ArrayList<>(AttributeUtils.IGNORED_ATTRIBUTES), o -> o instanceof String);
@@ -115,6 +115,31 @@ public class ForgeConfig implements Config.IConfigValues {
                 }
             }
             IGNORED_ATTRIBUTES.set(new ArrayList<>(merged));
+
+            List<String> mergedIncrements = new ArrayList<>();
+            Set<String> existingKeys = new HashSet<>();
+            for (String entry : CUSTOM_ATTRIBUTE_INCREMENT.get()) {
+                String trimmed = entry.trim();
+                if (!trimmed.isEmpty()) {
+                    mergedIncrements.add(trimmed);
+                    int eqIndex = trimmed.indexOf('=');
+                    if (eqIndex > 0) {
+                        existingKeys.add(trimmed.substring(0, eqIndex).trim());
+                    }
+                }
+            }
+            for (String defaultEntry : AttributeUtils.getDefaultCustomAttributeIncrements()) {
+                int eqIndex = defaultEntry.indexOf('=');
+                if (eqIndex > 0) {
+                    String key = defaultEntry.substring(0, eqIndex).trim();
+                    if (!existingKeys.contains(key)) {
+                        mergedIncrements.add(defaultEntry);
+                        existingKeys.add(key);
+                    }
+                }
+            }
+            CUSTOM_ATTRIBUTE_INCREMENT.set(mergedIncrements);
+
             CONFIG_VERSION.set(CURRENT_CONFIG_VERSION);
             SERVER.save();
         }

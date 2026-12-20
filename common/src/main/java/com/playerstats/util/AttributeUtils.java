@@ -12,8 +12,11 @@ import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -161,6 +164,35 @@ public class AttributeUtils {
 
     public static boolean isMaxed(Attribute attr, AttributeInstance instance) {
         return isMaxed(instance);
+    }
+
+    /**
+     * Incrementos padrão de atributos por modId, adicionados ao {@code customAttributeIncrement}
+     * quando o respectivo mod estiver instalado.
+     */
+    public static final Map<String, Map<String, Double>> MOD_ATTRIBUTE_INCREMENTS = createModAttributeIncrements();
+
+    private static Map<String, Map<String, Double>> createModAttributeIncrements() {
+        Map<String, Map<String, Double>> defaults = new LinkedHashMap<>();
+
+        Map<String, Double> ironsSpellbooks = new LinkedHashMap<>();
+        ironsSpellbooks.put("attribute.irons_spellbooks.spell_power", 0.033);
+        ironsSpellbooks.put("attribute.irons_spellbooks.spell_resist", 0.033);
+        defaults.put("irons_spellbooks", Collections.unmodifiableMap(ironsSpellbooks));
+
+        return Collections.unmodifiableMap(defaults);
+    }
+
+    public static List<String> getDefaultCustomAttributeIncrements() {
+        List<String> defaults = new ArrayList<>();
+        for (Map.Entry<String, Map<String, Double>> modEntry : MOD_ATTRIBUTE_INCREMENTS.entrySet()) {
+            if (Services.PLATFORM.isModLoaded(modEntry.getKey())) {
+                for (Map.Entry<String, Double> attrEntry : modEntry.getValue().entrySet()) {
+                    defaults.add(attrEntry.getKey() + "=" + attrEntry.getValue());
+                }
+            }
+        }
+        return defaults;
     }
 
     public static final Set<String> IGNORED_ATTRIBUTES = Set.of(
