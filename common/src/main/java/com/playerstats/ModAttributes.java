@@ -82,6 +82,11 @@ public class ModAttributes {
                     () -> new RangedAttribute("attribute.playerstats.item_retention", -1.0D, -1.0D, 3.0D)
                             .setSyncable(true));
 
+    public static final Supplier<Attribute> ITEM_GLOW =
+            Services.REGISTRY.registerAttribute("item_glow",
+                    () -> new RangedAttribute("attribute.playerstats.item_glow", -1.0D, -1.0D, 1.0D)
+                            .setSyncable(true));
+
     public static final Supplier<Attribute> HOMEWARD_CALL =
             Services.REGISTRY.registerAttribute("homeward_call",
                     () -> new RangedAttribute("attribute.playerstats.homeward_call", -1.0D, -1.0D, 5.0D)
@@ -96,6 +101,7 @@ public class ModAttributes {
             consumer.accept(type, INFINITE_ICE.get());
             consumer.accept(type, VAMPIRISM.get());
             consumer.accept(type, ITEM_RETENTION.get());
+            consumer.accept(type, ITEM_GLOW.get());
             consumer.accept(type, HOMEWARD_CALL.get());
         }
 
