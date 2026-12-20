@@ -27,6 +27,21 @@ public class AbilityFabricGameTests {
     }
 
     @GameTest
+    public void itemGlowDisabledByDefault(GameTestHelper helper) {
+        AbilityGameTests.itemGlowDisabledByDefault(helper);
+    }
+
+    @GameTest
+    public void itemGlowDoesNotApplyWhenAlive(GameTestHelper helper) {
+        AbilityGameTests.itemGlowDoesNotApplyWhenAlive(helper);
+    }
+
+    @GameTest
+    public void itemGlowAppliesOnDeathDrop(GameTestHelper helper) {
+        AbilityGameTests.itemGlowAppliesOnDeathDrop(helper);
+    }
+
+    @GameTest
     public void infiniteIceActivatesBlocksDropAndExpires(GameTestHelper helper) {
         AbilityGameTests.infiniteIceActivatesBlocksDropAndExpires(helper);
     }

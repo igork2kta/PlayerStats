@@ -107,6 +107,42 @@ public final class AbilityGameTests {
         helper.succeed();
     }
 
+    // --- Item Glow ---
+
+    public static void itemGlowDisabledByDefault(GameTestHelper helper) {
+        ServerPlayer player = createTestPlayer(helper);
+        player.setHealth(0.0F);
+        ItemEntity dropped = player.drop(new ItemStack(Items.DIAMOND), true, false);
+
+        helper.assertTrue(dropped != null, "Expected ItemEntity to be created on death drop");
+        helper.assertFalse(dropped.isCurrentlyGlowing(), "ItemEntity should not glow without Item Glow");
+        dropped.discard();
+        helper.succeed();
+    }
+
+    public static void itemGlowDoesNotApplyWhenAlive(GameTestHelper helper) {
+        ServerPlayer player = createTestPlayer(helper);
+        setAttributeLevel(player, ModAttributes.ITEM_GLOW, 1.0D);
+        ItemEntity dropped = player.drop(new ItemStack(Items.DIAMOND), false, true);
+
+        helper.assertTrue(dropped != null, "Expected ItemEntity to be created on normal drop");
+        helper.assertFalse(dropped.isCurrentlyGlowing(), "ItemEntity should not glow when player is alive");
+        dropped.discard();
+        helper.succeed();
+    }
+
+    public static void itemGlowAppliesOnDeathDrop(GameTestHelper helper) {
+        ServerPlayer player = createTestPlayer(helper);
+        setAttributeLevel(player, ModAttributes.ITEM_GLOW, 1.0D);
+        player.setHealth(0.0F);
+        ItemEntity dropped = player.drop(new ItemStack(Items.EMERALD), true, false);
+
+        helper.assertTrue(dropped != null, "Expected ItemEntity on death drop");
+        helper.assertTrue(dropped.isCurrentlyGlowing(), "ItemEntity should glow on death drop with Item Glow");
+        dropped.discard();
+        helper.succeed();
+    }
+
     // --- Demais Habilidades ---
 
     public static void infiniteIceActivatesBlocksDropAndExpires(GameTestHelper helper) {

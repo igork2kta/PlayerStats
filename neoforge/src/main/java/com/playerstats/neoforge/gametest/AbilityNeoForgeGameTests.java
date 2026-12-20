@@ -31,6 +31,9 @@ public class AbilityNeoForgeGameTests {
         registerTestFunction("item_retention_levels_extend_age", AbilityGameTests::itemRetentionLevelsExtendAge);
         registerTestFunction("item_retention_applies_to_death_drop", AbilityGameTests::itemRetentionAppliesToDeathDrop);
         registerTestFunction("item_retention_preserves_unlimited_lifetime", AbilityGameTests::itemRetentionPreservesUnlimitedLifetime);
+        registerTestFunction("item_glow_disabled_by_default", AbilityGameTests::itemGlowDisabledByDefault);
+        registerTestFunction("item_glow_does_not_apply_when_alive", AbilityGameTests::itemGlowDoesNotApplyWhenAlive);
+        registerTestFunction("item_glow_applies_on_death_drop", AbilityGameTests::itemGlowAppliesOnDeathDrop);
         registerTestFunction("infinite_ice_activates_blocks_drop_and_expires", AbilityGameTests::infiniteIceActivatesBlocksDropAndExpires);
         registerTestFunction("vampirism_heals_on_damage", AbilityGameTests::vampirismHealsOnDamage);
         registerTestFunction("milky_aura_cleanses_nearby_effects", AbilityGameTests::milkyAuraCleansesNearbyEffects);

@@ -169,6 +169,8 @@
   "gui.playerstats.ability.vampirism_desc": "Has a %s%% chance to trigger on hits, restoring %s%% of damage dealt as health (Level %s/%s).",
   "attribute.playerstats.item_retention": "Item Retention",
   "gui.playerstats.ability.item_retention_desc": "Increases the time your dropped items remain on the ground by +%s min (%s min total) (Level %s/%s).",
+  "attribute.playerstats.item_glow": "Item Glow",
+  "gui.playerstats.ability.item_glow_desc": "Causes items dropped upon death to glow so they are easier to find.",
   "gui.playerstats.ability_acquired_yes": "Acquired: Yes",
   "gui.playerstats.ability_acquired_no": "Acquired: No",
   "gui.playerstats.ability_not_unlocked": "Status: Not Unlocked",
