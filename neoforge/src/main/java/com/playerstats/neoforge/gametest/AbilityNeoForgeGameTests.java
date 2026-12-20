@@ -32,6 +32,21 @@ public class AbilityNeoForgeGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void itemGlowDisabledByDefault(GameTestHelper helper) {
+        AbilityGameTests.itemGlowDisabledByDefault(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void itemGlowDoesNotApplyWhenAlive(GameTestHelper helper) {
+        AbilityGameTests.itemGlowDoesNotApplyWhenAlive(helper);
+    }
+
+    @GameTest(template = "empty")
+    public static void itemGlowAppliesOnDeathDrop(GameTestHelper helper) {
+        AbilityGameTests.itemGlowAppliesOnDeathDrop(helper);
+    }
+
+    @GameTest(template = "empty")
     public static void infiniteIceActivatesBlocksDropAndExpires(GameTestHelper helper) {
         AbilityGameTests.infiniteIceActivatesBlocksDropAndExpires(helper);
     }
