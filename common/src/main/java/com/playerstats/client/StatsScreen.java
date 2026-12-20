@@ -585,7 +585,7 @@ public class StatsScreen extends Screen {
 
 
     private int getCachedAbilityLevel(String descId) {
-        return entity != null ? ClientAttributeCache.getAbilityLevel(entity.getId(), descId) : ClientAttributeCache.getAbilityLevel(descId);
+        return entity != null ? ClientAttributeCache.getAbilityLevel(entity.getId(), descId) : 0;
     }
 
     private boolean isAbilityAcquired(AttributeInstance instance) {

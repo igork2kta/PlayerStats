@@ -126,15 +126,15 @@ public class PacketHandler {
     }
 
     public static void handleSyncAbilityLevel(SyncAbilityLevelPacket msg) {
-        if (msg.getLevel() > 0) {
-            if (msg.getEntityId() != -1) {
-                ClientAttributeCache.setAbilityLevel(msg.getEntityId(), msg.getAttributeId(), msg.getLevel());
-            } else {
-                ClientAttributeCache.setAbilityLevel(msg.getAttributeId(), msg.getLevel());
-            }
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        int entityId = msg.getEntityId();
+        if (entityId == -1 && mc.player != null) {
+            entityId = mc.player.getId();
+        }
+        if (msg.getLevel() > 0 && entityId != -1) {
+            ClientAttributeCache.setAbilityLevel(entityId, msg.getAttributeId(), msg.getLevel());
         }
 
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
         if (mc.level != null && msg.getEntityId() != -1) {
             var ent = mc.level.getEntity(msg.getEntityId());
             if (ent instanceof LivingEntity living) {
