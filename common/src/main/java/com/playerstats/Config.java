@@ -1,5 +1,6 @@
 package com.playerstats;
 
+import com.playerstats.platform.Services;
 import com.playerstats.util.AttributeUtils;
 
 import java.util.*;
@@ -38,6 +39,7 @@ public class Config {
     public static class DefaultConfigValues implements IConfigValues {
         private final Map<String, Double> customMobChances = new HashMap<>();
         private final Map<String, Double> customAttributeIncrement = new HashMap<>();
+        private boolean modIncrementsInitialized = false;
         private final Set<String> ignoredAttributes = new HashSet<>(AttributeUtils.IGNORED_ATTRIBUTES);
 
         @Override public boolean isDebugMode() { return false; }
@@ -60,7 +62,17 @@ public class Config {
         @Override public int getHomewardCallInterdimensionalLevelCost() { return 25; }
         @Override public int getHomewardCallCooldownSeconds() { return 1200; }
         @Override public Map<String, Double> getCustomMobChances() { return customMobChances; }
-        @Override public Map<String, Double> getCustomAttributeIncrement() { return customAttributeIncrement; }
+        @Override public Map<String, Double> getCustomAttributeIncrement() {
+            if (!modIncrementsInitialized) {
+                modIncrementsInitialized = true;
+                for (Map.Entry<String, Map<String, Double>> entry : AttributeUtils.MOD_ATTRIBUTE_INCREMENTS.entrySet()) {
+                    if (Services.PLATFORM.isModLoaded(entry.getKey())) {
+                        customAttributeIncrement.putAll(entry.getValue());
+                    }
+                }
+            }
+            return customAttributeIncrement;
+        }
         @Override public Set<String> getIgnoredAttributes() { return ignoredAttributes; }
     }
 

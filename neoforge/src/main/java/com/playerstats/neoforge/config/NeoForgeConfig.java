@@ -73,7 +73,7 @@ public class NeoForgeConfig implements Config.IConfigValues {
 
         serverBuilder.comment("Customize attribute increments and ignored attributes").translation("playerstats.configuration.attribute_settings").push("attribute_settings");
         CUSTOM_ATTRIBUTE_INCREMENT = serverBuilder.comment("Custom attribute increment (id=increment)").translation("playerstats.configuration.custom_attribute_increment")
-                .defineListAllowEmpty("customAttributeIncrement", List.of(), () -> "attribute.name.generic.max_health=2.0", o -> o instanceof String && ((String) o).contains("="));
+                .defineListAllowEmpty("customAttributeIncrement", AttributeUtils.getDefaultCustomAttributeIncrements(), () -> "attribute.name.generic.max_health=2.0", o -> o instanceof String && ((String) o).contains("="));
         IGNORED_ATTRIBUTES = serverBuilder.comment("List of attribute names to ignore").translation("playerstats.configuration.ignored_attributes")
                 .defineListAllowEmpty("ignoredAttributes", AttributeUtils.IGNORED_ATTRIBUTES, () -> "attribute.name.generic.armor", o -> o instanceof String);
         serverBuilder.pop();
@@ -105,14 +105,39 @@ public class NeoForgeConfig implements Config.IConfigValues {
         if (!SERVER.isLoaded()) return;
 
         if (CONFIG_VERSION.get() < CURRENT_CONFIG_VERSION) {
-            Set<String> merged = new LinkedHashSet<>(AttributeUtils.IGNORED_ATTRIBUTES);
+            Set<String> mergedIgnored = new LinkedHashSet<>(AttributeUtils.IGNORED_ATTRIBUTES);
             for (String entry : IGNORED_ATTRIBUTES.get()) {
                 String trimmed = entry.trim();
                 if (!trimmed.isEmpty()) {
-                    merged.add(trimmed);
+                    mergedIgnored.add(trimmed);
                 }
             }
-            IGNORED_ATTRIBUTES.set(new ArrayList<>(merged));
+            IGNORED_ATTRIBUTES.set(new ArrayList<>(mergedIgnored));
+
+            List<String> mergedIncrements = new ArrayList<>();
+            Set<String> existingKeys = new HashSet<>();
+            for (String entry : CUSTOM_ATTRIBUTE_INCREMENT.get()) {
+                String trimmed = entry.trim();
+                if (!trimmed.isEmpty()) {
+                    mergedIncrements.add(trimmed);
+                    int eqIndex = trimmed.indexOf('=');
+                    if (eqIndex > 0) {
+                        existingKeys.add(trimmed.substring(0, eqIndex).trim());
+                    }
+                }
+            }
+            for (String defaultEntry : AttributeUtils.getDefaultCustomAttributeIncrements()) {
+                int eqIndex = defaultEntry.indexOf('=');
+                if (eqIndex > 0) {
+                    String key = defaultEntry.substring(0, eqIndex).trim();
+                    if (!existingKeys.contains(key)) {
+                        mergedIncrements.add(defaultEntry);
+                        existingKeys.add(key);
+                    }
+                }
+            }
+            CUSTOM_ATTRIBUTE_INCREMENT.set(mergedIncrements);
+
             CONFIG_VERSION.set(CURRENT_CONFIG_VERSION);
             SERVER.save();
         }
