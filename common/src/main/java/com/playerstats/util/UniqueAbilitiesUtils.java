@@ -4,13 +4,18 @@ import com.playerstats.ModAttributes;
 import com.playerstats.event.PlayerAttributePersistence;
 import com.playerstats.platform.Services;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.player.Player;
 
+import java.util.UUID;
 import java.util.function.Supplier;
 
 public class UniqueAbilitiesUtils {
@@ -84,5 +89,20 @@ public class UniqueAbilitiesUtils {
         if (AttributeUtils.getAttributeValue(entity, ability.get()) == 1) {
             PlayerAttributePersistence.applyModifier(instance, ability.get().getDescriptionId(), 1);
         }
+    }
+
+    public static boolean isEntityOwnedBy(MinecraftServer server, UUID entityId, UUID ownerId) {
+        if (server == null || entityId == null || ownerId == null) return false;
+        for (ServerLevel level : server.getAllLevels()) {
+            Entity entity = level.getEntity(entityId);
+            if (entity != null) {
+                if (entity instanceof TamableAnimal tamable && ownerId.equals(tamable.getOwnerUUID())) {
+                    return true;
+                }
+                var data = Services.PLATFORM.getPersistentData(entity);
+                return data.hasUUID("Owner") && ownerId.equals(data.getUUID("Owner"));
+            }
+        }
+        return false;
     }
 }

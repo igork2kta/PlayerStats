@@ -7,6 +7,7 @@ import com.playerstats.entities.goals.PatrolGoal;
 import com.playerstats.items.ModItems;
 import com.playerstats.mixin.MobAccessor;
 import com.playerstats.platform.Services;
+import com.playerstats.util.UniqueAbilitiesUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -108,6 +109,12 @@ public class ModAbilityEvents {
     }
 
     private static final Map<UUID, Long> howlCooldowns = new HashMap<>();
+
+    public static void resetHowlCooldowns(ServerPlayer owner) {
+        if (owner == null || owner.getServer() == null) return;
+        UUID ownerId = owner.getUUID();
+        howlCooldowns.keySet().removeIf(wolfId -> UniqueAbilitiesUtils.isEntityOwnedBy(owner.getServer(), wolfId, ownerId));
+    }
 
     public static void handleWolfCombat(Wolf wolf, LivingEntity target) {
         if (wolf == null || target == null || target == wolf) return;
