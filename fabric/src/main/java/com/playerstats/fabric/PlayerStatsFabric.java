@@ -1,9 +1,11 @@
 package com.playerstats.fabric;
 
+import com.playerstats.Config;
 import com.playerstats.ModAttributes;
 import com.playerstats.PlayerStats;
 import com.playerstats.command.PlayerStatsCommands;
 import com.playerstats.event.*;
+import com.playerstats.fabric.config.FabricConfig;
 import com.playerstats.items.AttributeBoostScrollItem;
 import com.playerstats.items.ModItems;
 import com.playerstats.network.*;
@@ -12,20 +14,29 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTabs;
 
 public class PlayerStatsFabric implements ModInitializer {
 
+    public static final ResourceLocation SYNC_CONFIG_ID = new ResourceLocation(PlayerStats.MODID, "sync_config");
+    private static MinecraftServer activeServer;
+
     @Override
     public void onInitialize() {
+        Config.setInstance(FabricConfig.load());
         ModItems.init();
         ModAttributes.init();
         PlayerStats.init();
@@ -49,7 +60,16 @@ public class PlayerStatsFabric implements ModInitializer {
             }
         });
 
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> activeServer = server);
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> activeServer = null);
+
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            FabricConfig config = FabricConfig.getInstance();
+            if (config != null) {
+                FriendlyByteBuf buf = PacketByteBufs.create();
+                buf.writeUtf(config.serializeLocalConfig());
+                ServerPlayNetworking.send(handler.player, SYNC_CONFIG_ID, buf);
+            }
             PlayerAttributePersistence.handleLogin(handler.player);
             AttributeBoostScrollItem.handlePlayerLoggedIn(handler.player);
         });
@@ -129,5 +149,18 @@ public class PlayerStatsFabric implements ModInitializer {
                     ResetAttributesPacket pkt = ResetAttributesPacket.decode(buf);
                     server.execute(() -> PacketHandler.handleResetAttributes(pkt, player));
                 });
+    }
+
+    public static void syncConfigToAllPlayers() {
+        MinecraftServer server = activeServer;
+        FabricConfig config = FabricConfig.getInstance();
+        if (server == null || config == null) return;
+
+        String json = config.serializeLocalConfig();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            FriendlyByteBuf buf = PacketByteBufs.create();
+            buf.writeUtf(json);
+            ServerPlayNetworking.send(player, SYNC_CONFIG_ID, buf);
+        }
     }
 }

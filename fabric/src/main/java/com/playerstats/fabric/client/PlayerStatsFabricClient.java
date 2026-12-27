@@ -2,10 +2,13 @@ package com.playerstats.fabric.client;
 
 import com.playerstats.client.KeyBindings;
 import com.playerstats.client.KeyMappings;
+import com.playerstats.fabric.PlayerStatsFabric;
+import com.playerstats.fabric.config.FabricConfig;
 import com.playerstats.network.*;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 public class PlayerStatsFabricClient implements ClientModInitializer {
@@ -53,5 +56,13 @@ public class PlayerStatsFabricClient implements ClientModInitializer {
                     BoostsSyncPacket pkt = BoostsSyncPacket.decode(buf);
                     client.execute(() -> PacketHandler.handleBoostsSync(pkt));
                 });
+
+        ClientPlayNetworking.registerGlobalReceiver(PlayerStatsFabric.SYNC_CONFIG_ID,
+                (client, handler, buf, responseSender) -> {
+                    String json = buf.readUtf();
+                    client.execute(() -> FabricConfig.applySyncedServerConfig(json));
+                });
+
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> FabricConfig.clearSyncedServerConfig());
     }
 }
