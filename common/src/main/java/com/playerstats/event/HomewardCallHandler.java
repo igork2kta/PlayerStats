@@ -103,6 +103,11 @@ public class HomewardCallHandler {
                 .withStyle(ChatFormatting.AQUA));
     }
 
+    public static void resetCooldown(ServerPlayer player) {
+        CompoundTag data = Services.PLATFORM.getPersistentData(player);
+        data.putInt(NBT_HOMEWARD_COOLDOWN, 0);
+    }
+
     public static void handlePlayerTick(Player player) {
         if (player.level().isClientSide()) return;
 

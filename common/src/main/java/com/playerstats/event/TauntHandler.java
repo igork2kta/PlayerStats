@@ -2,6 +2,7 @@ package com.playerstats.event;
 
 import com.playerstats.ModAttributes;
 import com.playerstats.platform.Services;
+import com.playerstats.util.UniqueAbilitiesUtils;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -21,6 +22,12 @@ public class TauntHandler {
 
     private static final Map<UUID, Long> tauntActiveUntil = new HashMap<>();
     private static final Map<UUID, Long> tauntCooldownUntil = new HashMap<>();
+
+    public static void resetCooldowns(ServerPlayer owner) {
+        if (owner == null || owner.level().getServer() == null) return;
+        UUID ownerId = owner.getUUID();
+        tauntCooldownUntil.keySet().removeIf(entityId -> UniqueAbilitiesUtils.isEntityOwnedBy(owner.level().getServer(), entityId, ownerId));
+    }
 
     private static final long DURATION_TICKS = 20 * 30;   // 30s ativo
     private static final long COOLDOWN_TICKS = 20 * 60;   // 60s de cooldown

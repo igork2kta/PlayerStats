@@ -9,6 +9,7 @@ import com.playerstats.mixin.MobAccessor;
 import com.playerstats.platform.Services;
 import com.playerstats.sounds.ModSounds;
 import com.playerstats.util.ModDataComponents;
+import com.playerstats.util.UniqueAbilitiesUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
@@ -43,6 +44,12 @@ public class ModAbilityEvents {
 
     private static final Map<AbstractHorse, BlockPos> lastHorsePositions = new WeakHashMap<>();
     private static final Map<UUID, Long> howlCooldowns = new HashMap<>();
+
+    public static void resetHowlCooldowns(ServerPlayer owner) {
+        if (owner == null || owner.level().getServer() == null) return;
+        UUID ownerId = owner.getUUID();
+        howlCooldowns.keySet().removeIf(wolfId -> UniqueAbilitiesUtils.isEntityOwnedBy(owner.level().getServer(), wolfId, ownerId));
+    }
 
     public static void handleAnimalTame(LivingEntity animal, LivingEntity tamer) {
         if (animal instanceof AbstractHorse horse && tamer != null) {

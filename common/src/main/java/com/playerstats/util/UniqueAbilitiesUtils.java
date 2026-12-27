@@ -8,14 +8,19 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.animal.equine.AbstractHorse;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.UUID;
 
 public class UniqueAbilitiesUtils {
 
@@ -101,5 +106,21 @@ public class UniqueAbilitiesUtils {
                 );
             }
         }
+    }
+
+    public static boolean isEntityOwnedBy(MinecraftServer server, UUID entityId, UUID ownerId) {
+        if (server == null || entityId == null || ownerId == null) return false;
+        for (ServerLevel level : server.getAllLevels()) {
+            Entity entity = level.getEntity(entityId);
+            if (entity != null) {
+                if (entity instanceof OwnableEntity ownable && ownable.getOwnerReference() != null
+                        && ownerId.equals(ownable.getOwnerReference().getUUID())) {
+                    return true;
+                }
+                UUID storedOwner = Services.PLATFORM.getPersistentData(entity).read("Owner", UUIDUtil.CODEC).orElse(null);
+                return ownerId.equals(storedOwner);
+            }
+        }
+        return false;
     }
 }

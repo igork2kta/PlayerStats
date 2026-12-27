@@ -121,6 +121,8 @@
   "config.playerstats.ignored_attributes": "List of attribute names to ignore (e.g. 'attribute.name.generic.armor', 'attribute.name.generic.movement_speed')",
 
   "command.playerstats.attribute_set": "Attribute %s of %s set to %d",
+  "command.playerstats.cooldowns_reset": "All ability cooldowns have been reset",
+  "command.playerstats.cooldowns_reset_target": "All ability cooldowns for %s have been reset",
 
   "item.playerstats.upgrade_rune": "Upgrade Rune",
   "item.playerstats.upgrade_rune.hoverText": "An ancient rune pulsing with unknown energy. It is said to awaken the true potential of those who use it.",

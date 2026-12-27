@@ -4,7 +4,11 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.playerstats.Config;
+import com.playerstats.event.HomewardCallHandler;
+import com.playerstats.event.InfiniteIceHandler;
+import com.playerstats.event.ModAbilityEvents;
 import com.playerstats.event.PlayerAttributePersistence;
+import com.playerstats.event.TauntHandler;
 import com.playerstats.util.AttributeSuggestions;
 import com.playerstats.util.AttributeUtils;
 import net.minecraft.commands.CommandSourceStack;
@@ -171,7 +175,36 @@ public class PlayerStatsCommands {
                                 )
                         )
                 )
+                // -------------------------------------------------------
+                // RESET ABILITY COOLDOWNS
+                // -------------------------------------------------------
+                .then(Commands.literal("resetcooldowns")
+                        .executes(ctx -> executeResetCooldowns(ctx.getSource().getPlayerOrException(), ctx, false))
+                        .then(Commands.argument("target", EntityArgument.player())
+                                .executes(ctx -> {
+                                    ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+                                    return executeResetCooldowns(target, ctx, true);
+                                })
+                        )
+                )
         );
+    }
+
+    private static int executeResetCooldowns(ServerPlayer player, com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx, boolean hasTarget) {
+        HomewardCallHandler.resetCooldown(player);
+        InfiniteIceHandler.resetCooldown(player);
+        ModAbilityEvents.resetHowlCooldowns(player);
+        TauntHandler.resetCooldowns(player);
+        HomewardCallHandler.syncStatus(player);
+
+        if (hasTarget) {
+            ctx.getSource().sendSuccess(() ->
+                    Component.translatable("command.playerstats.cooldowns_reset_target", player.getName()), true);
+        } else {
+            ctx.getSource().sendSuccess(() ->
+                    Component.translatable("command.playerstats.cooldowns_reset"), true);
+        }
+        return 1;
     }
 
     private static int executeSetAttribute(ServerPlayer player, com.mojang.brigadier.context.CommandContext<CommandSourceStack> ctx) {
