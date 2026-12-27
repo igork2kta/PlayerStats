@@ -2,6 +2,7 @@ package com.playerstats.event;
 
 import com.playerstats.Config;
 import com.playerstats.ModAttributes;
+import com.playerstats.PlayerStats;
 import com.playerstats.network.PacketHandler;
 import com.playerstats.network.SyncHomewardCallStatusPacket;
 import com.playerstats.platform.Services;
@@ -169,8 +170,21 @@ public class HomewardCallHandler {
 
         ServerLevel targetLevel = transition.newLevel();
         Vec3 targetPos = transition.position();
+        boolean sameDimension = player.level().dimension().equals(targetLevel.dimension());
+        PlayerStats.LOGGER.info("[HomewardCall] Teleporting {} from {} ({}) to {} ({}) [sameDim={}]",
+                player.getScoreboardName(),
+                player.level().dimension().identifier(),
+                player.position(),
+                targetLevel.dimension().identifier(),
+                targetPos,
+                sameDimension);
+
         if (player.connection != null) {
-            player.teleport(transition);
+            var result = player.teleport(transition);
+            if (result == null) {
+                PlayerStats.LOGGER.warn("[HomewardCall] teleport(transition) returned null for {} (targetDim={}, target={})",
+                        player.getScoreboardName(), targetLevel.dimension().identifier(), targetPos);
+            }
         } else {
             player.setPos(targetPos.x, targetPos.y, targetPos.z);
         }

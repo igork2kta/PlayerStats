@@ -46,11 +46,12 @@ public class PlayerAttributePersistence {
         root.put(DISABLED_ATTRIBUTES_TAG, originalNBT.getCompoundOrEmpty(DISABLED_ATTRIBUTES_TAG));
         root.put(ABILITY_UPGRADES_TAG, originalNBT.getCompoundOrEmpty(ABILITY_UPGRADES_TAG));
 
-        if (Config.RESET_ON_DEATH.get()) {
+        if (Config.RESET_ON_DEATH.get() && wasDeath) {
             resetAttributes(player, (ServerPlayer) player, true);
         } else {
             setPoints(player, getPoints(original));
             setAbilityPoints(player, getAbilityPoints(original));
+            root.putInt(UPGRADE_COUNT_TAG, originalNBT.getIntOr(UPGRADE_COUNT_TAG, 0));
             CompoundTag upgradesTag = root.getCompoundOrEmpty(ATTRIBUTE_UPGRADES_TAG);
 
             for (String key : upgradesTag.keySet()) {
