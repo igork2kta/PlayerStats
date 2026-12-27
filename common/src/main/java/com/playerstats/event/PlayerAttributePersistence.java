@@ -49,6 +49,7 @@ public class PlayerAttributePersistence {
         } else {
             setPoints(player, getPoints(original));
             setAbilityPoints(player, getAbilityPoints(original));
+            root.putInt(UPGRADE_COUNT_TAG, originalNBT.getInt(UPGRADE_COUNT_TAG));
             CompoundTag upgradesTag = root.getCompound(ATTRIBUTE_UPGRADES_TAG);
 
             for (String key : upgradesTag.getAllKeys()) {
