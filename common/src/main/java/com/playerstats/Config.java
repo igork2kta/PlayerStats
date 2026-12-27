@@ -34,6 +34,7 @@ public class Config {
         Map<String, Double> getCustomMobChances();
         Map<String, Double> getCustomAttributeIncrement();
         Set<String> getIgnoredAttributes();
+        default void reloadConfig() {}
     }
 
     public static class DefaultConfigValues implements IConfigValues {
@@ -115,6 +116,6 @@ public class Config {
     }
 
     public static void reloadCustomMobChances() {
-        // Recarrega caches se necessário
+        INSTANCE.reloadConfig();
     }
 }

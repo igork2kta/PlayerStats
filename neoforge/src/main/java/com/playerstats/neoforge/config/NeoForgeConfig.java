@@ -198,4 +198,5 @@ public class NeoForgeConfig implements Config.IConfigValues {
     @Override public Map<String, Double> getCustomMobChances() { return cachedCustomMobChances; }
     @Override public Map<String, Double> getCustomAttributeIncrement() { return cachedCustomAttributeIncrement; }
     @Override public Set<String> getIgnoredAttributes() { return !SERVER.isLoaded() ? new HashSet<>(AttributeUtils.IGNORED_ATTRIBUTES) : cachedIgnoredAttributes; }
+    @Override public void reloadConfig() { reload(); }
 }

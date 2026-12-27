@@ -2,6 +2,7 @@ package com.playerstats.event;
 
 import com.playerstats.Config;
 import com.playerstats.ModAttributes;
+import com.playerstats.PlayerStats;
 import com.playerstats.network.PacketHandler;
 import com.playerstats.network.SyncHomewardCallStatusPacket;
 import com.playerstats.platform.Services;
@@ -14,10 +15,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.RelativeMovement;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.portal.DimensionTransition;
 import net.minecraft.world.phys.Vec3;
+
+import java.util.EnumSet;
 
 public class HomewardCallHandler {
 
@@ -103,6 +107,11 @@ public class HomewardCallHandler {
                 .withStyle(ChatFormatting.AQUA));
     }
 
+    public static void resetCooldown(ServerPlayer player) {
+        CompoundTag data = Services.PLATFORM.getPersistentData(player);
+        data.putInt(NBT_HOMEWARD_COOLDOWN, 0);
+    }
+
     public static void handlePlayerTick(Player player) {
         if (player.level().isClientSide()) return;
 
@@ -170,8 +179,37 @@ public class HomewardCallHandler {
 
         ServerLevel targetLevel = transition.newLevel();
         Vec3 targetPos = transition.pos();
+        boolean sameDimension = player.level().dimension().equals(targetLevel.dimension());
+        PlayerStats.LOGGER.info("[HomewardCall] Teleporting {} from {} ({}) to {} ({}) [sameDim={}]",
+                player.getScoreboardName(),
+                player.level().dimension().location(),
+                player.position(),
+                targetLevel.dimension().location(),
+                targetPos,
+                sameDimension);
+
         if (player.connection != null) {
-            player.changeDimension(transition);
+            if (sameDimension) {
+                boolean teleported = player.teleportTo(
+                        targetLevel,
+                        targetPos.x,
+                        targetPos.y,
+                        targetPos.z,
+                        EnumSet.noneOf(RelativeMovement.class),
+                        transition.yRot(),
+                        transition.xRot()
+                );
+                if (!teleported) {
+                    PlayerStats.LOGGER.warn("[HomewardCall] teleportTo returned false for {} (target={})",
+                            player.getScoreboardName(), targetPos);
+                }
+            } else {
+                var result = player.changeDimension(transition);
+                if (result == null) {
+                    PlayerStats.LOGGER.warn("[HomewardCall] changeDimension returned null for {} (targetDim={}, target={})",
+                            player.getScoreboardName(), targetLevel.dimension().location(), targetPos);
+                }
+            }
         } else {
             player.setPos(targetPos.x, targetPos.y, targetPos.z);
         }

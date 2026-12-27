@@ -164,8 +164,7 @@ public class AttributeUtils {
             "neoforge.creative_flight",
             "attribute.name.generic.max_absorption",
             "neoforge.name_tag_distance",
-            "attribute.name.generic.scale",
-            "attribute.name.generic.movement_efficiency");
+            "attribute.name.generic.scale");
 
 
     public static String getAttributeName(Attribute attr) {

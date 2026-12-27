@@ -127,6 +127,8 @@
   "config.playerstats.ignored_attributes": "Lista de nomes de atributos a serem ignorados (ex: 'attribute.name.generic.armor', 'attribute.name.generic.movement_speed')",
 
   "command.playerstats.attribute_set": "Atributo %s de %s definido como %d",
+  "command.playerstats.cooldowns_reset": "O cooldown de todas as habilidades foi resetado",
+  "command.playerstats.cooldowns_reset_target": "O cooldown de todas as habilidades de %s foi resetado",
 
   "item.playerstats.upgrade_rune": "Runa do Aprimoramento",
   "item.playerstats.upgrade_rune.hoverText": "Uma antiga runa pulsando com energia desconhecida. Dizem que ela desperta o verdadeiro potencial de quem a usa.",
