@@ -1,5 +1,7 @@
 <div align="center">
 
+![Player Stats Banner](https://raw.githubusercontent.com/igork2kta/PlayerStats/master/assets/banner-epic.jpg)
+
 # 🛡️ Player Stats
 
 ### *Turn every battle into lasting RPG progression — for you AND your companions.*
@@ -71,6 +73,8 @@ Automatically detects modded attributes like *Spell Power* and *Spell Resist*, c
 | **`V`** | **Active Abilities Menu** | Open the radial menu to cast active abilities (*Homeward Call*, *Ice Conjurer*). |
 
 *(All keybinds can be customized in Minecraft's Controls menu.)*
+
+> 💡 **Pro Tip:** You can bind **Player Stats Screen** and **Entity Stats Screen** to the **same key**! Entity stats take priority — pressing it while looking at (or riding) a mob/companion opens their stats, and pressing it anywhere else opens your own.
 
 #### 🎥 Full Gameplay & UI Walkthrough
 [![Player Stats Gameplay Walkthrough](https://img.youtube.com/vi/Lh-G0W7TR-s/hqdefault.jpg)](https://youtu.be/Lh-G0W7TR-s)
