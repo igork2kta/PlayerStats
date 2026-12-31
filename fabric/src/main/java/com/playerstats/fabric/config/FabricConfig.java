@@ -167,6 +167,7 @@ public class FabricConfig implements Config.IConfigValues {
 
     private static void clampValues(ConfigData data) {
         data.geral.highHealthAmount = Math.max(1, data.geral.highHealthAmount);
+        data.geral.maxPointsPerDay = Math.max(0, data.geral.maxPointsPerDay);
 
         data.mob_chances.witherChance = clamp(data.mob_chances.witherChance, 0.0, 1.0);
         data.mob_chances.enderDragonChance = clamp(data.mob_chances.enderDragonChance, 0.0, 1.0);
@@ -248,6 +249,7 @@ public class FabricConfig implements Config.IConfigValues {
     @Override public boolean isDebugMode() { return localData.geral.debugMode; }
     @Override public boolean isResetOnDeath() { return activeData().geral.resetOnDeath; }
     @Override public int getHighHealth() { return activeData().geral.highHealthAmount; }
+    @Override public int getMaxPointsPerDay() { return activeData().geral.maxPointsPerDay; }
     @Override public double getWitherChance() { return activeData().mob_chances.witherChance; }
     @Override public double getEnderDragonChance() { return activeData().mob_chances.enderDragonChance; }
     @Override public double getWardenChance() { return activeData().mob_chances.wardenChance; }
@@ -312,6 +314,7 @@ public class FabricConfig implements Config.IConfigValues {
         public boolean debugMode = false;
         public boolean resetOnDeath = false;
         public int highHealthAmount = 50;
+        public int maxPointsPerDay = 1;
     }
 
     public static class MobChancesSection {

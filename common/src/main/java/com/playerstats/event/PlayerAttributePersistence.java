@@ -43,6 +43,7 @@ public class PlayerAttributePersistence {
         root.put(ATTRIBUTE_UPGRADES_TAG, originalNBT.getCompound(ATTRIBUTE_UPGRADES_TAG));
         root.put(DISABLED_ATTRIBUTES_TAG, originalNBT.getCompound(DISABLED_ATTRIBUTES_TAG));
         root.put(ABILITY_UPGRADES_TAG, originalNBT.getCompound(ABILITY_UPGRADES_TAG));
+        PlayerPointHandler.copyPersistentData(original, player);
 
         if (wasDeath && Config.RESET_ON_DEATH.get()) {
             resetAttributes(player, player, true);
@@ -559,7 +560,23 @@ public class PlayerAttributePersistence {
     }
 
     public static int getUpgradeCount(LivingEntity entity) {
-        return Services.PLATFORM.getPersistentData(entity).getInt(UPGRADE_COUNT_TAG);
+        CompoundTag tag = Services.PLATFORM.getPersistentData(entity);
+        int count = tag.getInt(UPGRADE_COUNT_TAG);
+        CompoundTag upgradesTag = tag.getCompound(ATTRIBUTE_UPGRADES_TAG);
+        if (!upgradesTag.isEmpty()) {
+            int totalUpgrades = 0;
+            for (String key : upgradesTag.getAllKeys()) {
+                int val = upgradesTag.getInt(key);
+                if (val > 0) {
+                    totalUpgrades += val;
+                }
+            }
+            if (totalUpgrades > count) {
+                count = totalUpgrades;
+                tag.putInt(UPGRADE_COUNT_TAG, count);
+            }
+        }
+        return count;
     }
 
     public static void incrementUpgradeCount(LivingEntity entity) {

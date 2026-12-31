@@ -17,6 +17,7 @@ public class ForgeConfig implements Config.IConfigValues {
     public static final ForgeConfigSpec.IntValue CONFIG_VERSION;
     public static final ForgeConfigSpec.BooleanValue RESET_ON_DEATH;
     public static final ForgeConfigSpec.ConfigValue<Integer> HIGH_HEALTH;
+    public static final ForgeConfigSpec.IntValue MAX_POINTS_PER_DAY;
 
     public static final ForgeConfigSpec.DoubleValue WITHER_CHANCE;
     public static final ForgeConfigSpec.DoubleValue ENDER_DRAGON_CHANCE;
@@ -58,6 +59,7 @@ public class ForgeConfig implements Config.IConfigValues {
         CONFIG_VERSION = serverBuilder.comment("Internal config version for automatic migrations (do not edit)").translation("playerstats.configuration.config_version").defineInRange("configVersion", 0, 0, Integer.MAX_VALUE);
         RESET_ON_DEATH = serverBuilder.comment("Reset attributes on death").translation("playerstats.configuration.reset_on_death").define("resetOnDeath", false);
         HIGH_HEALTH = serverBuilder.comment("Amount of health considered high").translation("playerstats.configuration.high_health_amount").define("highHealthAmount", 50);
+        MAX_POINTS_PER_DAY = serverBuilder.comment("Maximum number of attribute points a player can earn per Minecraft day (0 = unlimited)").translation("playerstats.configuration.max_points_per_day").defineInRange("maxPointsPerDay", 1, 0, Integer.MAX_VALUE);
         serverBuilder.pop();
 
         serverBuilder.comment("Chances of acquiring points upon defeating bosses and high-health mobs").translation("playerstats.configuration.mob_chances").push("mob_chances");
@@ -176,6 +178,7 @@ public class ForgeConfig implements Config.IConfigValues {
     @Override public boolean isDebugMode() { return DEBUG_MODE.get(); }
     @Override public boolean isResetOnDeath() { return RESET_ON_DEATH.get(); }
     @Override public int getHighHealth() { return HIGH_HEALTH.get(); }
+    @Override public int getMaxPointsPerDay() { return MAX_POINTS_PER_DAY.get(); }
     @Override public double getWitherChance() { return WITHER_CHANCE.get(); }
     @Override public double getEnderDragonChance() { return ENDER_DRAGON_CHANCE.get(); }
     @Override public double getWardenChance() { return WARDEN_CHANCE.get(); }
