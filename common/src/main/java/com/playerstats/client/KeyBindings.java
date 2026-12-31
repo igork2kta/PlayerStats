@@ -9,21 +9,29 @@ import net.minecraft.world.phys.HitResult;
 public class KeyBindings {
 
     public static void handleClientTick() {
-        if (KeyMappings.OPEN_STATS_KEY.consumeClick()) {
-            Minecraft.getInstance().setScreen(new StatsScreen());
-        }
+        boolean sameStatsKey = !KeyMappings.OPEN_STATS_KEY.isUnbound()
+                && KeyMappings.OPEN_STATS_KEY.same(KeyMappings.OPEN_ENTITY_STATS_KEY);
 
-        if (KeyMappings.OPEN_ENTITY_STATS_KEY.consumeClick()) {
-            Minecraft mc = Minecraft.getInstance();
-            HitResult hit = mc.hitResult;
-
-            if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity entity) {
-                Minecraft.getInstance().setScreen(new StatsScreen(entity));
-                return;
+        if (sameStatsKey) {
+            boolean pressed = false;
+            while (KeyMappings.OPEN_ENTITY_STATS_KEY.consumeClick()) {
+                pressed = true;
             }
-            Player player = Minecraft.getInstance().player;
-            if (player != null && player.getVehicle() instanceof LivingEntity vehicle) {
-                Minecraft.getInstance().setScreen(new StatsScreen(vehicle));
+            while (KeyMappings.OPEN_STATS_KEY.consumeClick()) {
+                pressed = true;
+            }
+
+            if (pressed && !tryOpenTargetEntityStats()) {
+                Minecraft.getInstance().setScreen(new StatsScreen());
+            }
+        } else {
+            boolean openedEntityStats = false;
+            if (KeyMappings.OPEN_ENTITY_STATS_KEY.consumeClick()) {
+                openedEntityStats = tryOpenTargetEntityStats();
+            }
+
+            if (!openedEntityStats && KeyMappings.OPEN_STATS_KEY.consumeClick()) {
+                Minecraft.getInstance().setScreen(new StatsScreen());
             }
         }
 
@@ -38,6 +46,24 @@ public class KeyBindings {
                 reduceRightClickDelay(mc);
             }
         }
+    }
+
+    private static boolean tryOpenTargetEntityStats() {
+        Minecraft mc = Minecraft.getInstance();
+        HitResult hit = mc.hitResult;
+
+        if (hit instanceof EntityHitResult entityHit && entityHit.getEntity() instanceof LivingEntity entity) {
+            mc.setScreen(new StatsScreen(entity));
+            return true;
+        }
+
+        Player player = mc.player;
+        if (player != null && player.getVehicle() instanceof LivingEntity vehicle) {
+            mc.setScreen(new StatsScreen(vehicle));
+            return true;
+        }
+
+        return false;
     }
 
     private static java.lang.reflect.Field rightClickDelayField = null;
