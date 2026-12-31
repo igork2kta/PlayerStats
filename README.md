@@ -4,7 +4,7 @@
 
 ### *Turn every battle into lasting RPG progression — for you AND your companions.*
 
-![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21%20%7C%201.21.1-brightgreen?style=for-the-badge)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1%20%7C%201.21%20%7C%201.21.1%20%7C%2026.1.2-brightgreen?style=for-the-badge)
 ![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20NeoForge%20%7C%20Forge-orange?style=for-the-badge)
 ![Environment](https://img.shields.io/badge/Side-Client%20%26%20Server-blue?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-MIT-purple?style=for-the-badge)
@@ -224,7 +224,7 @@ homewardCallCooldownSeconds = 1200
 
 ## 🧩 Compatibility & Versions
 
-- **Minecraft Versions:** **1.20.1**, **1.21**, and **1.21.1** *(unified 1.21/1.21.1 build)*.
+- **Minecraft Versions:** **1.20.1**, **1.21**, **1.21.1** *(unified 1.21/1.21.1 build)*, and **26.1.2**.
 - **Mod Loaders:** **Fabric**, **NeoForge**, and **Forge** *(1.20.1)*.
 - **Modded Attributes & Mobs:** Out-of-the-box support for **Iron's Spells 'n Spellbooks**, **Epic Fight**, **Progressive Bosses**, and virtually any mod registering standard attributes.
 - **Multiplayer Ready:** Lightweight client/server synchronization built for dedicated servers and modpacks.
