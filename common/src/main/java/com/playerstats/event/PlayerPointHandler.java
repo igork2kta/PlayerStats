@@ -2,20 +2,31 @@ package com.playerstats.event;
 
 import com.playerstats.Config;
 import com.playerstats.PlayerStats;
+import com.playerstats.platform.Services;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import net.minecraft.world.entity.player.Player;
 
 public class PlayerPointHandler {
 
-    private static final Map<UUID, Long> lastDayPointGiven = new HashMap<>();
+    private static final String LAST_POINT_DAY_TAG = "PlayerStatsLastPointDay";
+    private static final String DAILY_POINTS_COUNT_TAG = "PlayerStatsDailyPoints";
+
+    public static void copyPersistentData(Player original, Player target) {
+        CompoundTag originalData = Services.PLATFORM.getPersistentData(original);
+        CompoundTag targetData = Services.PLATFORM.getPersistentData(target);
+        if (originalData.contains(LAST_POINT_DAY_TAG)) {
+            targetData.putLong(LAST_POINT_DAY_TAG, originalData.getLongOr(LAST_POINT_DAY_TAG, -1L));
+        }
+        if (originalData.contains(DAILY_POINTS_COUNT_TAG)) {
+            targetData.putInt(DAILY_POINTS_COUNT_TAG, originalData.getIntOr(DAILY_POINTS_COUNT_TAG, 0));
+        }
+    }
 
     public static void handleMobKilled(LivingEntity mob, DamageSource source) {
         if (source == null || !(source.getEntity() instanceof ServerPlayer player)) return;
@@ -24,7 +35,7 @@ public class PlayerPointHandler {
 
         if (totalKills > 0 && (totalKills == 100 || totalKills % 1000 == 0)) {
             player.sendSystemMessage(Component.translatable("event.playerstats.mobs_killed", totalKills));
-            givePoint(player);
+            givePoint(player, true);
         }
 
         double baseChance = 0.0;
@@ -58,24 +69,35 @@ public class PlayerPointHandler {
         }
 
         if (player.getRandom().nextDouble() < baseChance) {
-            givePoint(player);
+            givePoint(player, false);
         }
     }
 
-    private static void givePoint(ServerPlayer player) {
-        long currentDay = player.level().getGameTime() / 24000L;
-        UUID uuid = player.getUUID();
+    private static void givePoint(ServerPlayer player, boolean bypassDailyLimit) {
+        if (!bypassDailyLimit) {
+            int maxPointsPerDay = Config.MAX_POINTS_PER_DAY.get();
+            if (maxPointsPerDay > 0) {
+                long currentDay = player.level().getGameTime() / 24000L;
+                CompoundTag data = Services.PLATFORM.getPersistentData(player);
+                long lastDay = data.getLongOr(LAST_POINT_DAY_TAG, -1L);
+                int pointsToday = (lastDay == currentDay) ? data.getIntOr(DAILY_POINTS_COUNT_TAG, 0) : 0;
 
-        Long lastGiven = lastDayPointGiven.getOrDefault(uuid, -1L);
-        if (lastGiven == currentDay) {
-            if (Config.DEBUG_MODE.get()) {
-                PlayerStats.LOGGER.info("Player {} already received points today, ignoring.", player.getName().getString());
-                player.sendSystemMessage(Component.literal(String.format("PlayerStatsDebug: Player %s already received points today, ignoring.", player.getName().getString())));
+                if (pointsToday >= maxPointsPerDay) {
+                    if (Config.DEBUG_MODE.get()) {
+                        PlayerStats.LOGGER.info("Player {} already reached daily point limit ({}/{}), ignoring.",
+                                player.getName().getString(), pointsToday, maxPointsPerDay);
+                        player.sendSystemMessage(Component.literal(String.format(
+                                "PlayerStatsDebug: Player %s already reached daily point limit (%d/%d), ignoring.",
+                                player.getName().getString(), pointsToday, maxPointsPerDay)));
+                    }
+                    return;
+                }
+
+                data.putLong(LAST_POINT_DAY_TAG, currentDay);
+                data.putInt(DAILY_POINTS_COUNT_TAG, pointsToday + 1);
             }
-            return;
         }
 
-        lastDayPointGiven.put(uuid, currentDay);
         PlayerAttributePersistence.addPoints(player, 1);
     }
 }

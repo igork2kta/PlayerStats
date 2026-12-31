@@ -45,6 +45,7 @@ public class PlayerAttributePersistence {
         root.put(ATTRIBUTE_UPGRADES_TAG, originalNBT.getCompoundOrEmpty(ATTRIBUTE_UPGRADES_TAG));
         root.put(DISABLED_ATTRIBUTES_TAG, originalNBT.getCompoundOrEmpty(DISABLED_ATTRIBUTES_TAG));
         root.put(ABILITY_UPGRADES_TAG, originalNBT.getCompoundOrEmpty(ABILITY_UPGRADES_TAG));
+        PlayerPointHandler.copyPersistentData(original, player);
 
         if (Config.RESET_ON_DEATH.get() && wasDeath) {
             resetAttributes(player, (ServerPlayer) player, true);
@@ -547,7 +548,7 @@ public class PlayerAttributePersistence {
         tag.putInt(POINTS_TAG, playerPoints);
         PacketHandler.sendToClient(new UpdatePointsPacket(playerPoints, "attribute"), (ServerPlayer) player);
         if (Services.PLATFORM.isPhysicalClient())
-            player.sendSystemMessage(Component.translatable("event.playerstats.ability_point_given", KeyMappings.OPEN_STATS_KEY.getTranslatedKeyMessage()));
+            player.sendSystemMessage(Component.translatable("event.playerstats.point_given", KeyMappings.OPEN_STATS_KEY.getTranslatedKeyMessage()));
     }
 
     public static void addAbilityPoints(Player player, int points) {
@@ -560,7 +561,23 @@ public class PlayerAttributePersistence {
     }
 
     public static int getUpgradeCount(LivingEntity entity) {
-        return getPersistentData(entity).getIntOr(UPGRADE_COUNT_TAG, 0);
+        CompoundTag tag = getPersistentData(entity);
+        int count = tag.getIntOr(UPGRADE_COUNT_TAG, 0);
+        CompoundTag upgradesTag = tag.getCompoundOrEmpty(ATTRIBUTE_UPGRADES_TAG);
+        if (!upgradesTag.isEmpty()) {
+            int totalUpgrades = 0;
+            for (String key : upgradesTag.keySet()) {
+                int val = upgradesTag.getIntOr(key, 0);
+                if (val > 0) {
+                    totalUpgrades += val;
+                }
+            }
+            if (totalUpgrades > count) {
+                count = totalUpgrades;
+                tag.putInt(UPGRADE_COUNT_TAG, count);
+            }
+        }
+        return count;
     }
 
     public static void incrementUpgradeCount(LivingEntity entity) {

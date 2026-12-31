@@ -15,6 +15,7 @@ public class Config {
         boolean isDebugMode();
         boolean isResetOnDeath();
         int getHighHealth();
+        int getMaxPointsPerDay();
         double getWitherChance();
         double getEnderDragonChance();
         double getWardenChance();
@@ -46,6 +47,7 @@ public class Config {
         @Override public boolean isDebugMode() { return false; }
         @Override public boolean isResetOnDeath() { return false; }
         @Override public int getHighHealth() { return 50; }
+        @Override public int getMaxPointsPerDay() { return 1; }
         @Override public double getWitherChance() { return 0.5; }
         @Override public double getEnderDragonChance() { return 0.5; }
         @Override public double getWardenChance() { return 0.3; }
@@ -86,6 +88,7 @@ public class Config {
     public static final Value<Boolean> DEBUG_MODE = () -> INSTANCE.isDebugMode();
     public static final Value<Boolean> RESET_ON_DEATH = () -> INSTANCE.isResetOnDeath();
     public static final Value<Integer> HIGH_HEALTH = () -> INSTANCE.getHighHealth();
+    public static final Value<Integer> MAX_POINTS_PER_DAY = () -> INSTANCE.getMaxPointsPerDay();
     public static final Value<Double> WITHER_CHANCE = () -> INSTANCE.getWitherChance();
     public static final Value<Double> ENDER_DRAGON_CHANCE = () -> INSTANCE.getEnderDragonChance();
     public static final Value<Double> WARDEN_CHANCE = () -> INSTANCE.getWardenChance();
